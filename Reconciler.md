@@ -13,39 +13,18 @@ The reconciler is netshunt's state synchronization engine. It reads the desired 
 
 ### Steps
 
-```
-┌───────────────────────────────────────┐
-│ 1. Load enabled entries from groups   │
-│    (deduplicated across all groups)   │
-└─────────────────┬─────────────────────┘
-                  │
-                  ▼
-┌───────────────────────────────────────┐
-│ 2. Generate dnsmasq ipset config      │
-│    (ipset=/domain/bypass directives)  │
-│                                       │
-│    Config changed? → Restart dnsmasq  │
-└─────────────────┬─────────────────────┘
-                  │
-                  ▼
-┌───────────────────────────────────────┐
-│ 3. Ensure ipset table exists          │
-│    (create hash:net table if missing) │
-└─────────────────┬─────────────────────┘
-                  │
-                  ▼
-┌───────────────────────────────────────┐
-│ 4. Populate ipset with IP/CIDR        │
-│    entries (domains handled by        │
-│    dnsmasq at query time)             │
-└─────────────────┬─────────────────────┘
-                  │
-                  ▼
-┌───────────────────────────────────────┐
-│ 5. Teardown old iptables rules        │
-│    then setup new rules               │
-│    (ensures stale rules don't linger) │
-└───────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A[1. Load enabled entries\nfrom all groups\ndeduplicated] --> B[2. Generate dnsmasq\nipset config]
+    B --> C{Config\nchanged?}
+    C -->|Yes| D[Restart dnsmasq]
+    C -->|No| E[Skip restart]
+    D --> F[3. Ensure ipset\ntable exists]
+    E --> F
+    F --> G[4. Populate ipset\nwith IP/CIDR entries]
+    G --> H[5a. Teardown old\niptables rules]
+    H --> I[5b. Setup new\niptables rules]
+    I --> J([Reconcile complete])
 ```
 
 ### Why teardown + setup?

@@ -4,35 +4,22 @@
 
 netshunt is a split-tunneling system that selectively routes traffic through a transparent proxy. It ties together several Linux networking components into a cohesive pipeline:
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         netshunt daemon                             │
-│                                                                     │
-│  ┌──────────┐    ┌──────────────┐    ┌──────────────────────────┐  │
-│  │ Web UI   │    │  Reconciler  │    │  Group Store             │  │
-│  │ (HTMX)   │───▶│              │◀──▶│  (groups.yaml)           │  │
-│  └──────────┘    └──────┬───────┘    └──────────────────────────┘  │
-│                         │                                           │
-└─────────────────────────┼───────────────────────────────────────────┘
-                          │
-              ┌───────────┼───────────┐
-              ▼           ▼           ▼
-        ┌──────────┐ ┌────────┐ ┌──────────┐
-        │ dnsmasq  │ │ ipset  │ │ iptables │
-        │ config   │ │ table  │ │ rules    │
-        └────┬─────┘ └────────┘ └─────┬────┘
-             │                        │
-             ▼                        ▼
-        ┌──────────┐           ┌────────────┐
-        │ dnsmasq  │           │ transparent │
-        │ process  │           │ proxy       │
-        └────┬─────┘           └─────┬──────┘
-             │                       │
-             ▼                       ▼
-        ┌──────────┐           ┌──────────┐
-        │ dnscrypt │           │ VPN /    │
-        │ proxy    │           │ tunnel   │
-        └──────────┘           └──────────┘
+```mermaid
+graph TD
+    subgraph daemon [netshunt daemon]
+        WebUI[Web UI\nHTMX] --> Reconciler
+        Reconciler <--> GroupStore[Group Store\ngroups.yaml]
+    end
+
+    Reconciler --> DnsmasqCfg[dnsmasq config]
+    Reconciler --> IPSet[ipset table]
+    Reconciler --> IPTables[iptables rules]
+
+    DnsmasqCfg --> Dnsmasq[dnsmasq process]
+    Dnsmasq --> DNSCrypt[dnscrypt-proxy]
+
+    IPTables --> Proxy[Transparent Proxy]
+    Proxy --> Tunnel[VPN / Tunnel]
 ```
 
 ## Component Layers

@@ -4,34 +4,31 @@ This page explains exactly how traffic flows through netshunt's split-tunneling 
 
 ## The Big Picture
 
-```
-                DNS Query                          TCP/UDP Connection
-               ──────────                         ────────────────────
+```mermaid
+sequenceDiagram
+    participant Client as LAN Client
+    participant DNS as dnsmasq :53
+    participant Crypt as dnscrypt-proxy :9153
+    participant IPSet as ipset "bypass"
+    participant IPT as iptables PREROUTING
+    participant Proxy as Transparent Proxy :1080
+    participant VPN as VPN / Tunnel
 
-LAN Client                                  LAN Client
-    │                                            │
-    │ DNS query: example.com?                    │ TCP SYN to 93.184.216.34
-    ▼                                            ▼
-┌────────────┐                              ┌──────────────────────────────┐
-│  dnsmasq   │                              │  iptables PREROUTING         │
-│  port 53   │                              │                              │
-│            │                              │  1. Check excluded networks  │
-│  ┌─────────┤                              │     (10/8, 172.16/12, etc.) │
-│  │ ipset=  │  Match? Add IP to ipset      │  2. Match ipset "bypass"    │
-│  │ bypass  │─────────────────────┐        │  3. REDIRECT / TPROXY       │
-│  └─────────┤                     │        └───────────────┬──────────────┘
-│            │                     ▼                        │
-│  Forward to│              ┌──────────┐                    ▼
-│  upstream  │              │  ipset   │            ┌──────────────────┐
-└─────┬──────┘              │ "bypass" │            │ Transparent Proxy │
-      │                     │          │            │ (port 1080)       │
-      ▼                     │ 93.184.  │            └────────┬─────────┘
-┌─────────────┐             │ 216.34   │                     │
-│ dnscrypt-   │             └──────────┘                     ▼
-│ proxy :9153 │                                        ┌──────────┐
-│ (encrypted) │                                        │  VPN /   │
-└─────────────┘                                        │  Tunnel  │
-                                                       └──────────┘
+    Note over Client,Crypt: DNS Resolution Phase
+    Client->>DNS: DNS query: example.com?
+    DNS->>Crypt: forward (encrypted upstream)
+    Crypt-->>DNS: A: 93.184.216.34
+    DNS->>IPSet: add 93.184.216.34 (ipset= match)
+    DNS-->>Client: 93.184.216.34
+
+    Note over Client,VPN: Connection Phase
+    Client->>IPT: TCP SYN → 93.184.216.34
+    IPT->>IPT: check excluded networks (pass)
+    IPT->>IPSet: match-set bypass dst?
+    IPSet-->>IPT: match!
+    IPT->>Proxy: REDIRECT :1080
+    Proxy->>VPN: forward through tunnel
+    VPN-->>Client: response
 ```
 
 ## Step-by-Step: Domain Entry
@@ -70,20 +67,24 @@ iptables -t nat -A PREROUTING -i br0 -j NSHUNT
 
 Chain structure:
 
-```
-PREROUTING (nat)
-    └─► NSHUNT
-          ├── RETURN if dest is 10.0.0.0/8
-          ├── RETURN if dest is 172.16.0.0/12
-          ├── RETURN if dest is 192.168.0.0/16
-          └── TCP + match ipset "bypass" → REDIRECT :1080
+```mermaid
+flowchart TD
+    PR[PREROUTING\nnat table] --> NSHUNT[NSHUNT chain]
+    NSHUNT --> R1{dest 10.0.0.0/8?}
+    R1 -->|Yes| RET1([RETURN])
+    R1 -->|No| R2{dest 172.16.0.0/12?}
+    R2 -->|Yes| RET2([RETURN])
+    R2 -->|No| R3{dest 192.168.0.0/16?}
+    R3 -->|Yes| RET3([RETURN])
+    R3 -->|No| MATCH{TCP + ipset\nbypass match?}
+    MATCH -->|Yes| REDIR([REDIRECT :1080])
 ```
 
 How REDIRECT works: the kernel rewrites the destination address to `127.0.0.1:1080`. The original destination is preserved in the socket's `SO_ORIGINAL_DST` option, which the transparent proxy reads.
 
 ## UDP Path (TPROXY)
 
-```
+```sh
 iptables -t mangle -N NSHUNT_UDP
 iptables -t mangle -A NSHUNT_UDP -d 10.0.0.0/8 -j RETURN
 iptables -t mangle -A NSHUNT_UDP -d 172.16.0.0/12 -j RETURN
@@ -96,13 +97,17 @@ ip route replace local 0/0 dev lo table 100
 
 Chain structure:
 
-```
-PREROUTING (mangle)
-    └─► NSHUNT_UDP
-          ├── RETURN if dest is 10.0.0.0/8
-          ├── RETURN if dest is 172.16.0.0/12
-          ├── RETURN if dest is 192.168.0.0/16
-          └── UDP + match ipset "bypass" → TPROXY :1080 mark 0x1
+```mermaid
+flowchart TD
+    PR[PREROUTING\nmangle table] --> NSHUNT[NSHUNT_UDP chain]
+    NSHUNT --> R1{dest 10.0.0.0/8?}
+    R1 -->|Yes| RET1([RETURN])
+    R1 -->|No| R2{dest 172.16.0.0/12?}
+    R2 -->|Yes| RET2([RETURN])
+    R2 -->|No| R3{dest 192.168.0.0/16?}
+    R3 -->|Yes| RET3([RETURN])
+    R3 -->|No| MATCH{UDP + ipset\nbypass match?}
+    MATCH -->|Yes| TPROXY([TPROXY :1080\nmark 0x1])
 ```
 
 TPROXY is different from REDIRECT: it doesn't modify the packet destination. Instead, it marks the packet with `fwmark 0x1` and delivers it to the local proxy socket transparently. The policy routing rules (`ip rule` + `ip route`) ensure marked packets are routed to the loopback interface.

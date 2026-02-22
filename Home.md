@@ -37,18 +37,18 @@ netshunt add example.com
 2. dnsmasq resolves DNS queries and automatically adds resolved IPs to the kernel ipset table
 3. iptables rules redirect matching traffic to your transparent proxy
 
-```
-                                ┌──────────────────┐
-                                │  dnscrypt-proxy   │
-                                │    (encrypted)    │
-                                └────────▲─────────┘
-                                         │
-Client ──► dnsmasq ──► ipset table       │
-           (port 53)   (bypass)          DNS
-               │                          │
-               ▼                          │
-         iptables rules ──► transparent proxy ──► VPN/tunnel ──► internet
-         (REDIRECT/TPROXY)   (your proxy)
+```mermaid
+flowchart LR
+    Client([LAN Client])
+    Client -->|DNS query| dnsmasq[dnsmasq :53]
+    dnsmasq -->|forward| dnscrypt[dnscrypt-proxy :9153]
+    dnscrypt -->|DoH / DoT| upstream((Encrypted\nUpstream DNS))
+    dnsmasq -.->|resolved IPs| ipset[(ipset\n bypass)]
+
+    Client -->|TCP / UDP| iptables{iptables\nPREROUTING}
+    iptables -->|match ipset| proxy[Transparent Proxy :1080]
+    iptables -->|no match| direct((Default Route))
+    proxy -->|tunnel| internet((Internet))
 ```
 
 ## Documentation
