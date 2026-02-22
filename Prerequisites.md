@@ -10,21 +10,15 @@ netshunt is designed for **Keenetic routers** running [Entware](https://github.c
 
 ## Transparent Proxy
 
-netshunt **does not manage the proxy itself**. You need a transparent proxy already configured and listening on a local port. netshunt redirects matched traffic to that port.
-
-Compatible proxies:
-
-| Proxy | Mode | Notes |
-|---|---|---|
-| **ss-redir** | Transparent redirect | Shadowsocks, use `-u` flag for UDP |
-| **xray** | dokodemo-door inbound | V2Ray/Xray, configure `tproxy` for UDP |
-| **sing-box** | tproxy/redirect inbound | Modern proxy with good UDP support |
+netshunt **does not manage the proxy itself**. It simply redirects matched traffic to a local port — any transparent proxy listening on that port will work. netshunt doesn't care what's on the other end.
 
 The proxy must be listening **before** you run `netshunt setup`. The default port is `1080`, but you can configure any port during setup.
 
+Tested proxies: Shadowsocks (ss-redir), xray, sing-box, Hysteria 2. See [Proxy Setup](Proxy-Setup) for details.
+
 ## System Packages
 
-The setup wizard checks for these and offers to install them automatically:
+Required packages are declared as opkg dependencies in the netshunt IPK package and will be **installed automatically** by opkg when you install netshunt:
 
 | Package | opkg name | Purpose |
 |---|---|---|
@@ -34,7 +28,7 @@ The setup wizard checks for these and offers to install them automatically:
 | dnsmasq | `dnsmasq-full` | DNS server with ipset support |
 | dnscrypt-proxy | `dnscrypt-proxy2` | Encrypted DNS resolution (DoH/DoT) |
 
-To install manually:
+If installing manually (without the IPK), install them yourself:
 
 ```sh
 opkg update

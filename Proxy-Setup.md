@@ -1,21 +1,23 @@
 # Proxy Setup
 
-netshunt redirects traffic to a transparent proxy — it **does not** manage the proxy itself. You need to set up and configure your own proxy separately.
+netshunt redirects matched traffic to a local port using iptables. It **does not care** what proxy is listening on that port — any transparent proxy will work.
 
 ## How Redirection Works
 
-netshunt uses two iptables mechanisms to redirect traffic to the proxy port:
+netshunt uses two iptables mechanisms:
 
 | Protocol | Method | iptables Table | Target |
 |---|---|---|---|
 | TCP | NAT REDIRECT | `nat` | `REDIRECT --to-port <port>` |
 | UDP | TPROXY | `mangle` | `TPROXY --on-port <port>` |
 
-Both redirect traffic destined for IPs in the ipset table to the local proxy port.
+Both redirect traffic destined for IPs in the ipset table to the configured local port (default: `1080`). Whatever is listening on that port receives the traffic.
 
-## Compatible Proxies
+## Tested Proxies
 
-### ss-redir (Shadowsocks)
+The following proxies have been tested with netshunt. Any other transparent proxy that can accept redirected/tproxied traffic will work too.
+
+### Shadowsocks (ss-redir)
 
 ```json
 {
@@ -58,8 +60,6 @@ Configure a `dokodemo-door` inbound for transparent proxying:
 }
 ```
 
-For UDP support via TPROXY, change `"tproxy"` to `"tproxy"` in sockopt.
-
 ### sing-box
 
 ```json
@@ -80,6 +80,10 @@ For UDP support via TPROXY, change `"tproxy"` to `"tproxy"` in sockopt.
 }
 ```
 
+### Hysteria 2
+
+Configure a tproxy inbound listening on the configured port. Refer to the [Hysteria 2 documentation](https://v2.hysteria.network/) for config details.
+
 ## TCP vs UDP
 
 **TCP (NAT REDIRECT)**: Works out of the box with any transparent proxy. iptables rewrites the destination to localhost:port using NAT. The proxy reads the original destination from the socket option.
@@ -87,7 +91,7 @@ For UDP support via TPROXY, change `"tproxy"` to `"tproxy"` in sockopt.
 **UDP (TPROXY)**: Requires:
 - iptables with `xt_TPROXY` module (the setup wizard checks this)
 - Policy routing: `ip rule add fwmark 0x1 table 100` + `ip route replace local 0/0 dev lo table 100`
-- Your proxy must support TPROXY (ss-redir with `-u`, xray with `tproxy` sockopt, sing-box tproxy inbound)
+- Your proxy must support TPROXY
 
 If TPROXY is not available, netshunt still works — only TCP traffic will be proxied. This covers most use cases (HTTP/HTTPS).
 
