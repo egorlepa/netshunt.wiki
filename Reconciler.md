@@ -19,7 +19,7 @@ flowchart TD
     B --> C{Config changed?}
     C -->|Yes| D[Restart dnsmasq]
     C -->|No| E[Skip restart]
-    D --> F[3. Ensure ipset\ntable exists]
+    D --> F[3. Ensure ipset table exists]
     E --> F
     F --> G[4. Populate ipset with IP/CIDR entries]
     G --> H[5a. Teardown old iptables rules]
