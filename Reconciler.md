@@ -15,15 +15,15 @@ The reconciler is netshunt's state synchronization engine. It reads the desired 
 
 ```mermaid
 flowchart TD
-    A[1. Load enabled entries\nfrom all groups\ndeduplicated] --> B[2. Generate dnsmasq\nipset config]
-    B --> C{Config\nchanged?}
+    A[1. Load enabled entries from all groups] --> B[2. Generate dnsmasq ipset config]
+    B --> C{Config changed?}
     C -->|Yes| D[Restart dnsmasq]
     C -->|No| E[Skip restart]
     D --> F[3. Ensure ipset\ntable exists]
     E --> F
-    F --> G[4. Populate ipset\nwith IP/CIDR entries]
-    G --> H[5a. Teardown old\niptables rules]
-    H --> I[5b. Setup new\niptables rules]
+    F --> G[4. Populate ipset with IP/CIDR entries]
+    G --> H[5a. Teardown old iptables rules]
+    H --> I[5b. Setup new iptables rules]
     I --> J([Reconcile complete])
 ```
 

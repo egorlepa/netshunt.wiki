@@ -69,14 +69,14 @@ Chain structure:
 
 ```mermaid
 flowchart TD
-    PR[PREROUTING\nnat table] --> NSHUNT[NSHUNT chain]
+    PR[PREROUTING - nat table] --> NSHUNT[NSHUNT chain]
     NSHUNT --> R1{dest 10.0.0.0/8?}
     R1 -->|Yes| RET1([RETURN])
     R1 -->|No| R2{dest 172.16.0.0/12?}
     R2 -->|Yes| RET2([RETURN])
     R2 -->|No| R3{dest 192.168.0.0/16?}
     R3 -->|Yes| RET3([RETURN])
-    R3 -->|No| MATCH{TCP + ipset\nbypass match?}
+    R3 -->|No| MATCH{TCP + ipset bypass match?}
     MATCH -->|Yes| REDIR([REDIRECT :1080])
 ```
 
@@ -99,15 +99,15 @@ Chain structure:
 
 ```mermaid
 flowchart TD
-    PR[PREROUTING\nmangle table] --> NSHUNT[NSHUNT_UDP chain]
+    PR[PREROUTING - mangle table] --> NSHUNT[NSHUNT_UDP chain]
     NSHUNT --> R1{dest 10.0.0.0/8?}
     R1 -->|Yes| RET1([RETURN])
     R1 -->|No| R2{dest 172.16.0.0/12?}
     R2 -->|Yes| RET2([RETURN])
     R2 -->|No| R3{dest 192.168.0.0/16?}
     R3 -->|Yes| RET3([RETURN])
-    R3 -->|No| MATCH{UDP + ipset\nbypass match?}
-    MATCH -->|Yes| TPROXY([TPROXY :1080\nmark 0x1])
+    R3 -->|No| MATCH{UDP + ipset bypass match?}
+    MATCH -->|Yes| TPROXY([TPROXY :1080 mark 0x1])
 ```
 
 TPROXY is different from REDIRECT: it doesn't modify the packet destination. Instead, it marks the packet with `fwmark 0x1` and delivers it to the local proxy socket transparently. The policy routing rules (`ip rule` + `ip route`) ensure marked packets are routed to the loopback interface.

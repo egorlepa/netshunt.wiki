@@ -8,8 +8,8 @@ netshunt relies on a DNS pipeline to automatically track which IPs belong to rou
 flowchart LR
     Clients([LAN Clients]) -->|port 53| dnsmasq[dnsmasq :53]
     dnsmasq -->|forward| dnscrypt[dnscrypt-proxy :9153]
-    dnscrypt --> upstream((Encrypted\nUpstream))
-    dnsmasq -.->|matched domains| ipset[(ipset table\nbypass)]
+    dnscrypt --> upstream((Encrypted Upstream))
+    dnsmasq -.->|matched domains| ipset[(ipset table bypass)]
 ```
 
 1. **LAN clients** send DNS queries to port 53 on the router

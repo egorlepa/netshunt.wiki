@@ -7,8 +7,8 @@ netshunt is a split-tunneling system that selectively routes traffic through a t
 ```mermaid
 graph TD
     subgraph daemon [netshunt daemon]
-        WebUI[Web UI\nHTMX] --> Reconciler
-        Reconciler <--> GroupStore[Group Store\ngroups.yaml]
+        WebUI[Web UI - HTMX] --> Reconciler
+        Reconciler <--> GroupStore[Group Store - groups.yaml]
     end
 
     Reconciler --> DnsmasqCfg[dnsmasq config]

@@ -42,10 +42,10 @@ flowchart LR
     Client([LAN Client])
     Client -->|DNS query| dnsmasq[dnsmasq :53]
     dnsmasq -->|forward| dnscrypt[dnscrypt-proxy :9153]
-    dnscrypt -->|DoH / DoT| upstream((Encrypted\nUpstream DNS))
-    dnsmasq -.->|resolved IPs| ipset[(ipset\n bypass)]
+    dnscrypt -->|DoH / DoT| upstream((Encrypted Upstream DNS))
+    dnsmasq -.->|resolved IPs| ipset[(ipset bypass)]
 
-    Client -->|TCP / UDP| iptables{iptables\nPREROUTING}
+    Client -->|TCP / UDP| iptables{iptables PREROUTING}
     iptables -->|match ipset| proxy[Transparent Proxy :1080]
     iptables -->|no match| direct((Default Route))
     proxy -->|tunnel| internet((Internet))
