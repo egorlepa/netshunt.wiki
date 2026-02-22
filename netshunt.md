@@ -1,5 +1,3 @@
-# netshunt
-
 **Selective traffic routing through proxy/VPN for Keenetic routers.**
 
 netshunt routes specific domains, IPs, and CIDRs through a transparent proxy or VPN while everything else uses the default connection. It runs on Keenetic routers with [Entware](https://github.com/Entware/Entware) and manages the entire split-tunneling pipeline: DNS resolution, ipset population, and iptables redirection.
