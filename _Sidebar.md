@@ -1,7 +1,3 @@
-**[Home](Home)**
-
----
-
 **Getting Started**
 - [Prerequisites](Prerequisites)
 - [Installation](Installation)
