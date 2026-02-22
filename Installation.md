@@ -6,11 +6,11 @@ Download the latest `.ipk` from [GitHub Releases](https://github.com/egorlepa/ne
 
 ```sh
 # Copy the IPK to your router
-scp netshunt_0.0.6_aarch64.ipk root@<router-ip>:/tmp/
+scp netshunt_x.x.x_aarch64.ipk root@<router-ip>:/tmp/
 
 # SSH into the router and install
 ssh root@<router-ip>
-opkg install /tmp/netshunt_0.0.6_aarch64.ipk
+opkg install /tmp/netshunt_x.x.x_aarch64.ipk
 ```
 
 The package installs:
