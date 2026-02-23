@@ -9,7 +9,7 @@ The root page (`/`) shows an overview of the system status:
 - **Service status** — whether dnsmasq, dnscrypt-proxy, and the netshunt daemon are running
 - **Routing status** — current mode (redirect), configured port, and whether the proxy is active
 - **IPSet** — number of IPs currently in the bypass set
-- **Groups** — number of enabled groups and total entries
+- **Shunts** — number of enabled shunts and total entries
 - **Version** — current netshunt version
 
 **Actions:**
@@ -19,28 +19,28 @@ The root page (`/`) shows an overview of the system status:
 
 The dashboard auto-refreshes status data.
 
-## Groups Page
+## Shunts Page
 
-Navigate to `/groups` to manage your routing groups.
+Navigate to `/shunts` to manage your routing shunts.
 
-### Creating a Group
+### Creating a Shunt
 
-Click the create group form, enter a name and optional description. New groups are enabled by default.
+Click the create shunt form, enter a name and optional description. New shunts are enabled by default.
 
 ### Managing Entries
 
-Each group shows its entries as a list. You can:
+Each shunt shows its entries as a list. You can:
 
 - **Add a single entry** — type a domain, IP, or CIDR and submit
 - **Bulk add** — paste multiple entries (one per line) into the bulk add form
 - **Delete entries** — click the delete button next to any entry
 
-### Group Actions
+### Shunt Actions
 
-- **Enable/Disable** — toggle routing for the entire group without deleting entries
-- **Delete** — remove the group and all its entries
-- **Import** — paste YAML to import groups (see [Managing Groups](Managing-Groups) for the format)
-- **Export** — download all groups as a YAML file
+- **Enable/Disable** — toggle routing for the entire shunt without deleting entries
+- **Delete** — remove the shunt and all its entries
+- **Import** — paste YAML to import shunts (see [Managing Shunts](Managing-Shunts) for the format)
+- **Export** — download all shunts as a YAML file
 
 ## Settings Page
 
@@ -73,7 +73,7 @@ Click **Run checks** to test the full pipeline:
 - IPSet table exists and has entries
 - IPTables rules present
 - dnsmasq config file exists
-- Groups configured
+- Shunts configured
 
 ### Domain Probe
 

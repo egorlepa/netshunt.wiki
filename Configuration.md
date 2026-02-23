@@ -53,16 +53,16 @@ setup_finished: true            # Set to true after successful setup
 | `excluded_networks` | []string | private ranges | CIDRs excluded from proxy redirect |
 | `setup_finished` | bool | `false` | Whether setup has been completed |
 
-## Groups File
+## Shunts File
 
-**Path:** `/opt/etc/netshunt/groups.yaml`
+**Path:** `/opt/etc/netshunt/shunts.yaml`
 
-Stores all group definitions and their entries. Managed via CLI or Web UI — typically not edited by hand.
+Stores all shunt definitions and their entries. Managed via CLI or Web UI — typically not edited by hand.
 
 ### Format
 
 ```yaml
-groups:
+shunts:
   - name: Default
     description: ""
     enabled: true
@@ -78,7 +78,7 @@ groups:
       - value: hulu.com
 ```
 
-See [Managing Groups](Managing-Groups) for import/export operations.
+See [Managing Shunts](Managing-Shunts) for import/export operations.
 
 ## Generated Files
 

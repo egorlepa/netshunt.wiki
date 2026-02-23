@@ -1,4 +1,4 @@
-The reconciler is netshunt's state synchronization engine. It reads the desired state from configuration and groups, then applies it to the system (dnsmasq config, ipset table, iptables rules).
+The reconciler is netshunt's state synchronization engine. It reads the desired state from configuration and shunts, then applies it to the system (dnsmasq config, ipset table, iptables rules).
 
 ## Full Reconciliation
 
@@ -13,7 +13,7 @@ The reconciler is netshunt's state synchronization engine. It reads the desired 
 
 ```mermaid
 flowchart TD
-    A[1. Load enabled entries from all groups] --> B[2. Generate dnsmasq ipset config]
+    A[1. Load enabled entries from all shunts] --> B[2. Generate dnsmasq ipset config]
     B --> C{Config changed?}
     C -->|Yes| D[Restart dnsmasq]
     C -->|No| E[Skip restart]
@@ -36,7 +36,7 @@ Instead of checking if rules exist and patching them, the reconciler tears down 
 
 ## Mutation Apply
 
-`ApplyMutation()` is a lightweight update called after group changes (add entry, remove entry, enable/disable group). It's triggered automatically by the web UI and CLI when the daemon is running.
+`ApplyMutation()` is a lightweight update called after shunt changes (add entry, remove entry, enable/disable shunt). It's triggered automatically by the web UI and CLI when the daemon is running.
 
 ### Differences from Full Reconcile
 
@@ -47,7 +47,7 @@ Instead of checking if rules exist and patching them, the reconciler tears down 
 | ipset table | Ensure + populate | Ensure + populate |
 | iptables rules | Teardown + setup | **No** (unchanged) |
 
-Mutation apply skips iptables because group changes don't affect the redirect rules — those depend on the proxy port and interface, not the entries.
+Mutation apply skips iptables because shunt changes don't affect the redirect rules — those depend on the proxy port and interface, not the entries.
 
 ## Why No DNS Resolution?
 
@@ -77,13 +77,13 @@ The reconciler pattern makes netshunt self-healing:
 - **After manual interference**: running `netshunt reconcile` or triggering from the web UI rebuilds everything.
 - **After network events**: NDM hooks trigger reconciliation when interfaces change, WAN reconnects, or iptables is rebuilt by the system.
 
-The system doesn't rely on state being preserved in memory — it can always reconstruct the correct state from the config and groups files on disk.
+The system doesn't rely on state being preserved in memory — it can always reconstruct the correct state from the config and shunts files on disk.
 
 ## Code Reference
 
 The reconciler implementation is in `internal/daemon/reconciler.go`:
 
-- `Reconciler` struct — holds references to config, groups, ipset, dnsmasq, and routing mode
+- `Reconciler` struct — holds references to config, shunts, ipset, dnsmasq, and routing mode
 - `Reconcile()` — full 5-step reconciliation
 - `ApplyMutation()` — lightweight post-mutation update
 - `populateIPSet()` — adds direct IP/CIDR entries to the ipset table

@@ -11,7 +11,7 @@ Usage:
 
 ### `add`
 
-Add a domain, IP, or CIDR to a group.
+Add a domain, IP, or CIDR to a shunt.
 
 ```
 netshunt add <host> [flags]
@@ -19,23 +19,23 @@ netshunt add <host> [flags]
 
 | Flag | Short | Description |
 |---|---|---|
-| `--group` | `-g` | Target group (default: `Default`) |
+| `--shunt` | `-s` | Target shunt (default: `Default`) |
 
 Examples:
 
 ```sh
 netshunt add example.com
-netshunt add 93.184.216.34 -g work
-netshunt add 10.0.0.0/24 --group vpn
+netshunt add 93.184.216.34 -s work
+netshunt add 10.0.0.0/24 --shunt vpn
 ```
 
-When the daemon is running, changes are applied immediately. When stopped, changes are written to the groups file and a reminder is shown.
+When the daemon is running, changes are applied immediately. When stopped, changes are written to the shunts file and a reminder is shown.
 
 ---
 
 ### `del`
 
-Remove a domain, IP, or CIDR from a group.
+Remove a domain, IP, or CIDR from a shunt.
 
 ```
 netshunt del <host> [flags]
@@ -43,20 +43,20 @@ netshunt del <host> [flags]
 
 | Flag | Short | Description |
 |---|---|---|
-| `--group` | `-g` | Target group (default: `Default`) |
+| `--shunt` | `-s` | Target shunt (default: `Default`) |
 
 Examples:
 
 ```sh
 netshunt del example.com
-netshunt del 10.0.0.0/24 -g vpn
+netshunt del 10.0.0.0/24 -s vpn
 ```
 
 ---
 
 ### `list`
 
-List entries in a group or all groups.
+List entries in a shunt or all shunts.
 
 ```
 netshunt list [filter] [flags]
@@ -64,14 +64,14 @@ netshunt list [filter] [flags]
 
 | Flag | Short | Description |
 |---|---|---|
-| `--group` | `-g` | Show only this group |
+| `--shunt` | `-s` | Show only this shunt |
 
 Examples:
 
 ```sh
-netshunt list              # All groups and entries
+netshunt list              # All shunts and entries
 netshunt list google       # Filter entries containing "google"
-netshunt list -g Default   # Show only the Default group
+netshunt list -s Default   # Show only the Default shunt
 ```
 
 Output:
@@ -88,16 +88,16 @@ Output:
 
 ---
 
-### `group`
+### `shunt`
 
-Manage host groups.
+Manage host shunts.
 
-#### `group list`
+#### `shunt list`
 
-List all groups with entry counts.
+List all shunts with entry counts.
 
 ```sh
-netshunt group list
+netshunt shunt list
 ```
 
 ```
@@ -105,60 +105,60 @@ netshunt group list
   streaming            [disabled] 5 entries — Streaming services
 ```
 
-#### `group create`
+#### `shunt create`
 
-Create a new empty group.
+Create a new empty shunt.
 
 ```
-netshunt group create <name> [flags]
+netshunt shunt create <name> [flags]
 ```
 
 | Flag | Short | Description |
 |---|---|---|
-| `--description` | `-d` | Group description |
+| `--description` | `-d` | Shunt description |
 
 ```sh
-netshunt group create work -d "Work-related services"
+netshunt shunt create work -d "Work-related services"
 ```
 
-#### `group delete`
+#### `shunt delete`
 
-Delete a group and all its entries.
+Delete a shunt and all its entries.
 
 ```sh
-netshunt group delete work
+netshunt shunt delete work
 ```
 
-#### `group enable`
+#### `shunt enable`
 
-Enable a group (entries become active).
+Enable a shunt (entries become active).
 
 ```sh
-netshunt group enable streaming
+netshunt shunt enable streaming
 ```
 
-#### `group disable`
+#### `shunt disable`
 
-Disable a group (entries preserved but inactive).
+Disable a shunt (entries preserved but inactive).
 
 ```sh
-netshunt group disable streaming
+netshunt shunt disable streaming
 ```
 
-#### `group import`
+#### `shunt import`
 
-Import groups from a YAML file. See [Managing Groups](Managing-Groups) for the format.
+Import shunts from a YAML file. See [Managing Shunts](Managing-Shunts) for the format.
 
 ```sh
-netshunt group import groups.yaml
+netshunt shunt import shunts.yaml
 ```
 
-#### `group export`
+#### `shunt export`
 
-Export groups as YAML.
+Export shunts as YAML.
 
 ```
-netshunt group export [name] [flags]
+netshunt shunt export [name] [flags]
 ```
 
 | Flag | Short | Description |
@@ -166,9 +166,9 @@ netshunt group export [name] [flags]
 | `--output` | `-o` | Output file (default: stdout) |
 
 ```sh
-netshunt group export                   # All groups to stdout
-netshunt group export -o backup.yaml    # All groups to file
-netshunt group export streaming         # Single group to stdout
+netshunt shunt export                   # All shunts to stdout
+netshunt shunt export -o backup.yaml    # All shunts to file
+netshunt shunt export streaming         # Single shunt to stdout
 ```
 
 ---
@@ -208,7 +208,7 @@ Manually trigger a full state reconciliation (reload dnsmasq config, repopulate 
 netshunt reconcile
 ```
 
-Useful after manually editing `config.yaml` or `groups.yaml` without the daemon running.
+Useful after manually editing `config.yaml` or `shunts.yaml` without the daemon running.
 
 ---
 
@@ -229,7 +229,7 @@ netshunt test
 netshunt test -d google.com
 ```
 
-Checks services, routing, ipset, iptables, dnsmasq config, and groups. Then probes a domain to verify the full DNS → ipset pipeline.
+Checks services, routing, ipset, iptables, dnsmasq config, and shunts. Then probes a domain to verify the full DNS → ipset pipeline.
 
 Exits with code 1 if any check fails.
 

@@ -63,7 +63,7 @@ mage test
 ```
 
 Tests are in:
-- `internal/group/store_test.go` — group store operations
+- `internal/shunt/store_test.go` — shunt store operations
 - `internal/dns/dnsmasq_test.go` — dnsmasq config generation
 
 ## Deploying to Router
@@ -114,7 +114,7 @@ Key directories:
 | `internal/cli/` | CLI commands |
 | `internal/config/` | Configuration types and load/save |
 | `internal/daemon/` | Daemon and reconciler |
-| `internal/group/` | Group/entry types and storage |
+| `internal/shunt/` | Shunt/entry types and storage |
 | `internal/routing/` | iptables routing mode |
 | `internal/netfilter/` | ipset and iptables wrappers |
 | `internal/dns/` | dnsmasq and dnscrypt integration |

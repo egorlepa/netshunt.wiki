@@ -6,7 +6,7 @@ netshunt is a split-tunneling system that selectively routes traffic through a t
 graph TD
     subgraph daemon [netshunt daemon]
         WebUI[Web UI - HTMX] --> Reconciler
-        Reconciler <--> GroupStore[Group Store - groups.yaml]
+        Reconciler <--> ShuntStore[Shunt Store - shunts.yaml]
     end
 
     Reconciler --> DnsmasqCfg[dnsmasq config]
@@ -25,14 +25,14 @@ graph TD
 ### Control Layer
 
 - **CLI** (`internal/cli/`) — cobra-based command interface. Commands either delegate to the daemon API (when running) or operate directly on files.
-- **Web Server** (`internal/web/`) — HTMX-based HTTP server. Serves pages and handles mutations. Triggers reconciliation after group changes.
+- **Web Server** (`internal/web/`) — HTMX-based HTTP server. Serves pages and handles mutations. Triggers reconciliation after shunt changes.
 - **Daemon** (`internal/daemon/`) — long-running process that orchestrates everything. Writes PID file, handles signals, runs the web server, and performs initial reconciliation.
 
 ### State Layer
 
 - **Config** (`internal/config/`) — YAML-based configuration at `/opt/etc/netshunt/config.yaml`. Defines routing port, DNS settings, network interface, excluded networks.
-- **Group Store** (`internal/group/`) — YAML-based persistent storage for groups and entries. Thread-safe with mutex protection. Normalizes and deduplicates entries.
-- **Reconciler** (`internal/daemon/reconciler.go`) — the core state machine. Reads desired state from config/groups and applies it to the system. See [Reconciler](Reconciler).
+- **Shunt Store** (`internal/shunt/`) — YAML-based persistent storage for shunts and entries. Thread-safe with mutex protection. Normalizes and deduplicates entries.
+- **Reconciler** (`internal/daemon/reconciler.go`) — the core state machine. Reads desired state from config/shunts and applies it to the system. See [Reconciler](Reconciler).
 
 ### System Layer
 
@@ -46,7 +46,7 @@ graph TD
 - **Deploy** (`internal/deploy/`) — dependency checking, dnsmasq.conf generation, NDM hook installation, init script installation.
 - **Platform** (`internal/platform/`) — path constants, command execution helpers, structured logging.
 - **Router** (`internal/router/`) — Keenetic RCI API client for interface detection and DNS override management.
-- **Health Check** (`internal/healthcheck/`) — end-to-end pipeline verification. Checks services, ipset, iptables, dnsmasq config, groups, and domain probing.
+- **Health Check** (`internal/healthcheck/`) — end-to-end pipeline verification. Checks services, ipset, iptables, dnsmasq config, shunts, and domain probing.
 
 ## Project Structure
 
@@ -58,7 +58,7 @@ internal/
     cmd_setup.go                  Setup wizard
     cmd_daemon.go                 Daemon runner
     cmd_add.go, cmd_del.go        Entry management
-    cmd_list.go, cmd_group.go     Group management
+    cmd_list.go, cmd_shunt.go     Shunt management
     cmd_healthcheck.go            Health checks
     cmd_debug.go, cmd_dns.go      Diagnostics
     cmd_install.go                Hook installation
@@ -70,8 +70,8 @@ internal/
   daemon/
     daemon.go                     Daemon lifecycle (PID, signals, web server)
     reconciler.go                 State reconciliation engine
-  group/
-    group.go                      Entry/Group types, normalization
+  shunt/
+    shunt.go                      Entry/Shunt types, normalization
     store.go                      File-backed YAML persistence
   routing/
     mode.go                       Mode interface
@@ -85,7 +85,7 @@ internal/
     resolver.go                   DNS query client (miekg/dns)
   web/
     server.go                     HTTP server, route registration
-    handler_groups.go             Group/entry CRUD handlers
+    handler_shunts.go             Shunt/entry CRUD handlers
     handler_config.go             Settings handlers
     handler_status.go             Dashboard/status handlers
     handler_diagnostics.go        Diagnostics/probe handlers
@@ -119,6 +119,6 @@ magefile.go                       Mage build system
 
 3. **Separation of proxy and routing** — netshunt doesn't manage the proxy. It only manages the "routing" part (which traffic goes to the proxy). This keeps the tool focused and compatible with any transparent proxy.
 
-4. **Reconciler pattern** — instead of maintaining state incrementally (which is error-prone), the reconciler can always rebuild the full desired state from config + groups. This makes the system self-healing after crashes, reboots, or manual interference.
+4. **Reconciler pattern** — instead of maintaining state incrementally (which is error-prone), the reconciler can always rebuild the full desired state from config + shunts. This makes the system self-healing after crashes, reboots, or manual interference.
 
 5. **CLI-daemon delegation** — CLI commands automatically delegate to the daemon when it's running. This ensures atomic operations and immediate reconciliation. When the daemon is not running, commands fall back to direct file writes.

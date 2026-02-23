@@ -8,34 +8,34 @@ The daemon serves an HTTP API on the configured listen address (default `:8080`)
 |---|---|---|
 | `GET` | `/` | Dashboard page |
 | `GET` | `/dashboard-content` | Dashboard content partial (HTMX) |
-| `GET` | `/groups` | Groups management page |
-| `GET` | `/groups/{name}` | Group detail page |
+| `GET` | `/shunts` | Shunts management page |
+| `GET` | `/shunts/{name}` | Shunt detail page |
 | `GET` | `/settings` | Settings page |
 | `GET` | `/diagnostics` | Diagnostics page |
 
-### Group Mutations
+### Shunt Mutations
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/groups` | Create a new group |
-| `DELETE` | `/groups/{name}` | Delete a group |
-| `PUT` | `/groups/{name}/enable` | Enable a group |
-| `PUT` | `/groups/{name}/disable` | Disable a group |
+| `POST` | `/shunts` | Create a new shunt |
+| `DELETE` | `/shunts/{name}` | Delete a shunt |
+| `PUT` | `/shunts/{name}/enable` | Enable a shunt |
+| `PUT` | `/shunts/{name}/disable` | Disable a shunt |
 
 ### Entry Mutations
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/groups/{name}/entries` | Add an entry (form field: `value`) |
-| `DELETE` | `/groups/{name}/entries/{value}` | Delete an entry |
-| `POST` | `/groups/{name}/entries/bulk` | Bulk add entries (form field: `values`, newline-separated) |
+| `POST` | `/shunts/{name}/entries` | Add an entry (form field: `value`) |
+| `DELETE` | `/shunts/{name}/entries/{value}` | Delete an entry |
+| `POST` | `/shunts/{name}/entries/bulk` | Bulk add entries (form field: `values`, newline-separated) |
 
 ### Import/Export
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/groups/import` | Import groups from YAML (form field: `body`) |
-| `GET` | `/groups/export` | Export all groups as YAML |
+| `POST` | `/shunts/import` | Import shunts from YAML (form field: `body`) |
+| `GET` | `/shunts/export` | Export all shunts as YAML |
 
 ### Settings
 
@@ -87,18 +87,18 @@ Successful mutations trigger a toast via the `HX-Trigger` header:
 Errors:
 
 ```json
-{"showToast": {"message": "Group not found", "type": "error"}}
+{"showToast": {"message": "Shunt not found", "type": "error"}}
 ```
 
 ## CLI-Daemon Communication
 
-When the daemon is running, CLI commands like `add`, `del`, and `group import` communicate with the daemon via these API endpoints. This ensures atomic writes and immediate reconciliation.
+When the daemon is running, CLI commands like `add`, `del`, and `shunt import` communicate with the daemon via these API endpoints. This ensures atomic writes and immediate reconciliation.
 
 ## Examples
 
 ```sh
 # Add an entry via curl
-curl -X POST http://localhost:8080/groups/Default/entries \
+curl -X POST http://localhost:8080/shunts/Default/entries \
   -d "value=example.com"
 
 # Trigger reconciliation
@@ -107,6 +107,6 @@ curl -X POST http://localhost:8080/actions/reconcile
 # Check readiness
 curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ready
 
-# Export groups
-curl -s http://localhost:8080/groups/export
+# Export shunts
+curl -s http://localhost:8080/shunts/export
 ```

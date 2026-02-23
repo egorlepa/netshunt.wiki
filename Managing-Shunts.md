@@ -1,4 +1,4 @@
-Groups are named collections of domains, IPs, and CIDRs. Entries in enabled groups are routed through the proxy. Disabled groups are preserved but inactive.
+Shunts are named collections of domains, IPs, and CIDRs. Entries in enabled shunts are routed through the proxy. Disabled shunts are preserved but inactive.
 
 ## Entry Types
 
@@ -18,32 +18,32 @@ Entries are automatically cleaned when added:
 - Converted to lowercase
 - Duplicates are rejected
 
-## CLI Group Management
+## CLI Shunt Management
 
 ### Create and Delete
 
 ```sh
-# Create a group with a description
-netshunt group create streaming -d "Streaming services"
+# Create a shunt with a description
+netshunt shunt create streaming -d "Streaming services"
 
-# Delete a group
-netshunt group delete streaming
+# Delete a shunt
+netshunt shunt delete streaming
 ```
 
 ### Enable and Disable
 
 ```sh
-# Disable a group (entries preserved, routing stopped)
-netshunt group disable streaming
+# Disable a shunt (entries preserved, routing stopped)
+netshunt shunt disable streaming
 
 # Re-enable
-netshunt group enable streaming
+netshunt shunt enable streaming
 ```
 
-### List Groups
+### List Shunts
 
 ```sh
-netshunt group list
+netshunt shunt list
 ```
 
 Output:
@@ -56,44 +56,44 @@ Output:
 ### Add and Remove Entries
 
 ```sh
-# Add to a specific group
-netshunt add -g streaming netflix.com
+# Add to a specific shunt
+netshunt add -s streaming netflix.com
 
-# Remove from a specific group
-netshunt del -g streaming netflix.com
+# Remove from a specific shunt
+netshunt del -s streaming netflix.com
 
-# Add to the Default group (no -g flag needed)
+# Add to the Default shunt (no -s flag needed)
 netshunt add example.com
 ```
 
 ## Import and Export
 
-Groups can be shared as YAML files.
+Shunts can be shared as YAML files.
 
 ### Export
 
 ```sh
-# Export all groups to stdout
-netshunt group export
+# Export all shunts to stdout
+netshunt shunt export
 
-# Export all groups to a file
-netshunt group export -o groups.yaml
+# Export all shunts to a file
+netshunt shunt export -o shunts.yaml
 
-# Export a single group
-netshunt group export streaming
+# Export a single shunt
+netshunt shunt export streaming
 ```
 
 ### Import
 
 ```sh
 # Import from a file
-netshunt group import groups.yaml
+netshunt shunt import shunts.yaml
 ```
 
 ### YAML Format
 
 ```yaml
-groups:
+shunts:
   - name: Default
     description: ""
     enabled: true
@@ -109,24 +109,24 @@ groups:
       - value: hulu.com
 ```
 
-Import merges groups: existing groups with the same name are updated, new groups are created.
+Import merges shunts: existing shunts with the same name are updated, new shunts are created.
 
 ## Web UI
 
-All group operations are also available in the [Web UI](Web-UI) at `/groups`:
+All shunt operations are also available in the [Web UI](Web-UI) at `/shunts`:
 
-- Create/delete groups
+- Create/delete shunts
 - Add single entries or bulk add (paste multiple entries, one per line)
-- Enable/disable groups
+- Enable/disable shunts
 - Import/export as YAML
 
 ## Daemon Interaction
 
 When the daemon is running, CLI commands automatically delegate to it via HTTP API. This ensures changes are applied atomically and the daemon reconciles state immediately.
 
-When the daemon is not running, CLI commands write directly to the groups file (`/opt/etc/netshunt/groups.yaml`). A note reminds you to start the daemon to reconcile:
+When the daemon is not running, CLI commands write directly to the shunts file (`/opt/etc/netshunt/shunts.yaml`). A note reminds you to start the daemon to reconcile:
 
 ```
-Added "example.com" to group "Default"
+Added "example.com" to shunt "Default"
 Note: daemon is not running — start it to reconcile changes.
 ```

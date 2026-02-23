@@ -64,7 +64,7 @@ Writes `config.yaml` to `/opt/etc/netshunt/config.yaml`.
 
 ### Step 10: Start Daemon
 
-- Creates a default group with `ifconfig.me` as a test entry
+- Creates a default shunt with `ifconfig.me` as a test entry
 - Starts the netshunt daemon (performs initial reconciliation + starts web UI)
 - Waits for the daemon to report ready via `/ready` endpoint
 
@@ -81,7 +81,7 @@ Health check:
   ✓ ipset: 2 entries
   ✓ iptables: NSHUNT chain in nat table
   ✓ dnsmasq config: 1 domains
-  ✓ groups: 1 enabled, 1 entries
+  ✓ shunts: 1 enabled, 1 entries
 
 Domain probe: ifconfig.me
   ✓ 34.117.59.81 in ipset

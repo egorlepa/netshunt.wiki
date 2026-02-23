@@ -6,7 +6,7 @@ Run a full pipeline check:
 netshunt test
 ```
 
-This verifies services, routing, ipset, iptables, dnsmasq config, and groups, then probes a domain to test the full pipeline.
+This verifies services, routing, ipset, iptables, dnsmasq config, and shunts, then probes a domain to test the full pipeline.
 
 For detailed system state:
 
@@ -22,7 +22,7 @@ netshunt debug
 
 **Checklist**:
 
-1. **Is the domain in an enabled group?**
+1. **Is the domain in an enabled shunt?**
    ```sh
    netshunt list | grep example.com
    ```
@@ -133,7 +133,7 @@ The CLI shows this when adding/removing entries without the daemon:
 Note: daemon is not running — start it to reconcile changes.
 ```
 
-Changes are saved to the groups file but not applied. Start the daemon to activate:
+Changes are saved to the shunts file but not applied. Start the daemon to activate:
 
 ```sh
 /opt/etc/init.d/S96netshunt start

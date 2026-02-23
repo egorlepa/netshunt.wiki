@@ -17,19 +17,19 @@ This removes everything netshunt has configured, in order:
 | 7 | Remove dnsmasq config files |
 | 8 | Remove init.d script |
 | 9 | Remove NDM hooks |
-| 10 | Remove netshunt config (**groups are preserved**) |
+| 10 | Remove netshunt config (**shunts are preserved**) |
 
 After uninstall:
 
 ```
-netshunt removed. Groups preserved in /opt/etc/netshunt/groups.yaml
+netshunt removed. Shunts preserved in /opt/etc/netshunt/shunts.yaml
 Next steps:
   opkg remove netshunt dnsmasq-full dnscrypt-proxy2
 ```
 
 ## What's Preserved
 
-- **Groups file** (`/opt/etc/netshunt/groups.yaml`) — kept so you can reinstall without losing your domain lists
+- **Shunts file** (`/opt/etc/netshunt/shunts.yaml`) — kept so you can reinstall without losing your domain lists
 - **System packages** — dnsmasq, dnscrypt-proxy, ipset, etc. are not removed (you may need them for other purposes)
 
 ## Full Cleanup
@@ -40,8 +40,8 @@ To remove everything including packages:
 # Uninstall netshunt
 netshunt uninstall
 
-# Remove the groups file
-rm -f /opt/etc/netshunt/groups.yaml
+# Remove the shunts file
+rm -f /opt/etc/netshunt/shunts.yaml
 rmdir /opt/etc/netshunt 2>/dev/null
 
 # Remove the binary
@@ -53,4 +53,4 @@ opkg remove netshunt dnsmasq-full dnscrypt-proxy2
 
 ## Reinstalling
 
-After uninstall, you can reinstall by running `netshunt setup` again. If the groups file was preserved, your domain lists will be automatically loaded.
+After uninstall, you can reinstall by running `netshunt setup` again. If the shunts file was preserved, your domain lists will be automatically loaded.

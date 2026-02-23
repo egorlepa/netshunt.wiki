@@ -9,15 +9,15 @@ Selective traffic routing through a transparent proxy for Keenetic routers. See 
 
 ## User Guide
 
-- [Web UI](Web-UI) — dashboard, groups, settings, diagnostics
-- [Managing Groups](Managing-Groups) — create, import/export, bulk add
+- [Web UI](Web-UI) — dashboard, shunts, settings, diagnostics
+- [Managing Shunts](Managing-Shunts) — create, import/export, bulk add
 - [DNS Configuration](DNS-Configuration) — dnsmasq, dnscrypt-proxy, cache
 - [Proxy Setup](Proxy-Setup) — transparent proxy configuration
 
 ## Reference
 
 - [CLI Reference](CLI-Reference) — all commands, flags, examples
-- [Configuration](Configuration) — config.yaml and groups.yaml schema
+- [Configuration](Configuration) — config.yaml and shunts.yaml schema
 - [API Reference](API-Reference) — HTTP endpoints for programmatic control
 - [NDM Hooks](NDM-Hooks) — Keenetic hook scripts
 

@@ -8,7 +8,7 @@
 
 **User Guide**
 - [Web UI](Web-UI)
-- [Managing Groups](Managing-Groups)
+- [Managing Shunts](Managing-Shunts)
 - [DNS Configuration](DNS-Configuration)
 - [Proxy Setup](Proxy-Setup)
 

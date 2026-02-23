@@ -16,7 +16,7 @@ netshunt test
   ✓ ipset: 15 entries
   ✓ iptables: NSHUNT chain in nat table
   ✓ dnsmasq config: 8 domains
-  ✓ groups: 2 enabled, 12 entries
+  ✓ shunts: 2 enabled, 12 entries
 
   Domain probe: ifconfig.me
     ✓ 34.117.59.81 in ipset
@@ -33,7 +33,7 @@ netshunt test
 | ipset | `bypass` table exists and has entries | No IPs are being tracked for routing |
 | iptables | `NSHUNT` chain exists in the nat table | Traffic is not being redirected |
 | dnsmasq config | ipset config file exists and has domains | dnsmasq won't populate ipset on DNS queries |
-| groups | At least one enabled group with entries | Nothing to route |
+| shunts | At least one enabled shunt with entries | Nothing to route |
 
 ### Custom Domain Probe
 
@@ -43,7 +43,7 @@ Test a specific domain:
 netshunt test -d google.com
 ```
 
-This ensures the domain is in a group, triggers reconciliation, then resolves it and checks the ipset.
+This ensures the domain is in a shunt, triggers reconciliation, then resolves it and checks the ipset.
 
 Exits with code 1 if any check fails — useful in scripts.
 

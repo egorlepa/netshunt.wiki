@@ -13,10 +13,10 @@ netshunt add 93.184.216.34
 netshunt add 10.0.0.0/24
 ```
 
-Entries are added to the **Default** group. Use `-g` to target a specific group:
+Entries are added to the **Default** shunt. Use `-s` to target a specific shunt:
 
 ```sh
-netshunt add -g work internal.company.com
+netshunt add -s work internal.company.com
 ```
 
 ## Verify Routing
@@ -37,7 +37,7 @@ Expected output:
   ✓ ipset: 3 entries
   ✓ iptables: NSHUNT chain in nat table
   ✓ dnsmasq config: 2 domains
-  ✓ groups: 1 enabled, 3 entries
+  ✓ shunts: 1 enabled, 3 entries
 
   Domain probe: ifconfig.me
     ✓ 34.117.59.81 in ipset
@@ -48,14 +48,14 @@ Open `https://ifconfig.me` in your browser — you should see your proxy/VPN IP,
 ## List Entries
 
 ```sh
-# List all groups and entries
+# List all shunts and entries
 netshunt list
 
 # Filter entries
 netshunt list google
 
-# List a specific group
-netshunt list -g Default
+# List a specific shunt
+netshunt list -s Default
 ```
 
 ## Remove Entries
@@ -64,23 +64,23 @@ netshunt list -g Default
 netshunt del example.com
 ```
 
-## Create Groups
+## Create Shunts
 
-Organize entries into groups for easy management:
+Organize entries into shunts for easy management:
 
 ```sh
-# Create a group
-netshunt group create streaming -d "Streaming services"
+# Create a shunt
+netshunt shunt create streaming -d "Streaming services"
 
 # Add entries to it
-netshunt add -g streaming netflix.com
-netshunt add -g streaming hulu.com
+netshunt add -s streaming netflix.com
+netshunt add -s streaming hulu.com
 
-# Disable the entire group (stops routing without deleting)
-netshunt group disable streaming
+# Disable the entire shunt (stops routing without deleting)
+netshunt shunt disable streaming
 
 # Re-enable it
-netshunt group enable streaming
+netshunt shunt enable streaming
 ```
 
 ## Open the Web UI
@@ -96,6 +96,6 @@ The web UI provides the same functionality as the CLI with a visual interface �
 ## Next Steps
 
 - [Web UI](Web-UI) — manage everything from a browser
-- [Managing Groups](Managing-Groups) — advanced group operations (import/export, bulk add)
+- [Managing Shunts](Managing-Shunts) — advanced shunt operations (import/export, bulk add)
 - [CLI Reference](CLI-Reference) — full command reference
 - [Troubleshooting](Troubleshooting) — if something isn't working
