@@ -1,5 +1,3 @@
-# Installation
-
 ## IPK Package (Recommended)
 
 Download the latest `.ipk` from [GitHub Releases](https://github.com/egorlepa/netshunt/releases) and install via opkg:

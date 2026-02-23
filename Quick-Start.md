@@ -1,5 +1,3 @@
-# Quick Start
-
 After running [setup](Setup), netshunt is ready to route traffic. Here's how to get started.
 
 ## Add Domains

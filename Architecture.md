@@ -1,5 +1,3 @@
-# Architecture
-
 ## Overview
 
 netshunt is a split-tunneling system that selectively routes traffic through a transparent proxy. It ties together several Linux networking components into a cohesive pipeline:

@@ -1,5 +1,3 @@
-# DNS Configuration
-
 netshunt relies on a DNS pipeline to automatically track which IPs belong to routed domains. This page explains how it works and how to tune it.
 
 ## DNS Pipeline

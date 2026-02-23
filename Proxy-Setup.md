@@ -1,5 +1,3 @@
-# Proxy Setup
-
 netshunt redirects matched traffic to a local port using iptables. It **does not care** what proxy is listening on that port — any transparent proxy will work.
 
 ## How Redirection Works

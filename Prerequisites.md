@@ -1,5 +1,3 @@
-# Prerequisites
-
 ## Router Requirements
 
 netshunt is designed for **Keenetic routers** running [Entware](https://github.com/Entware/Entware).

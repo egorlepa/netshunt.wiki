@@ -1,5 +1,3 @@
-# Troubleshooting
-
 ## Quick Diagnostic
 
 Run a full pipeline check:

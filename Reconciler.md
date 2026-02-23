@@ -1,5 +1,3 @@
-# Reconciler
-
 The reconciler is netshunt's state synchronization engine. It reads the desired state from configuration and groups, then applies it to the system (dnsmasq config, ipset table, iptables rules).
 
 ## Full Reconciliation

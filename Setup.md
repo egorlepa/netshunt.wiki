@@ -1,5 +1,3 @@
-# Setup
-
 The interactive setup wizard configures everything netshunt needs to run.
 
 ```sh

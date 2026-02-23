@@ -1,5 +1,3 @@
-# Uninstall
-
 ## Automatic Uninstall
 
 ```sh

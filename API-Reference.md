@@ -1,5 +1,3 @@
-# API Reference
-
 The daemon serves an HTTP API on the configured listen address (default `:8080`). The API is primarily used by the HTMX-based web UI, but can be called directly for scripting and automation.
 
 ## Endpoints

@@ -1,5 +1,3 @@
-# Web UI
-
 The web dashboard is accessible at `http://<router-ip>:8080` (configurable via `daemon.web_listen` in [config](Configuration)).
 
 The UI is built with HTMX for instant interactions without full page reloads.

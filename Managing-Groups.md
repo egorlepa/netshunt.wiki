@@ -1,5 +1,3 @@
-# Managing Groups
-
 Groups are named collections of domains, IPs, and CIDRs. Entries in enabled groups are routed through the proxy. Disabled groups are preserved but inactive.
 
 ## Entry Types

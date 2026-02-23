@@ -1,5 +1,3 @@
-# CLI Reference
-
 ## Global Usage
 
 ```

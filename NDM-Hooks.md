@@ -1,5 +1,3 @@
-# NDM Hooks
-
 NDM (Network Device Management) is Keenetic's event system that triggers scripts when network state changes. netshunt installs hooks to automatically maintain its iptables rules and ipset tables across reboots, WAN reconnects, and interface changes.
 
 ## Hook Locations

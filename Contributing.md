@@ -1,5 +1,3 @@
-# Contributing
-
 ## Prerequisites
 
 - **Go** 1.25 or later

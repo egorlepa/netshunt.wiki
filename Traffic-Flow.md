@@ -1,5 +1,3 @@
-# Traffic Flow
-
 This page explains exactly how traffic flows through netshunt's split-tunneling pipeline.
 
 ## The Big Picture

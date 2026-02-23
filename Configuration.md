@@ -1,5 +1,3 @@
-# Configuration
-
 ## Config File
 
 **Path:** `/opt/etc/netshunt/config.yaml`

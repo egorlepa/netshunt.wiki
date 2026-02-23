@@ -1,5 +1,3 @@
-# Diagnostics
-
 netshunt provides several diagnostic tools to verify the split-tunneling pipeline.
 
 ## Health Checks (`netshunt test`)

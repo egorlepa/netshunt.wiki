@@ -1,63 +1,38 @@
-# netshunt
+Selective traffic routing through a transparent proxy for Keenetic routers. See the [README](https://github.com/egorlepa/netshunt) for a project overview.
 
-**Selective traffic routing through proxy/VPN for Keenetic routers.**
+## Getting Started
 
-netshunt routes specific domains, IPs, and CIDRs through a transparent proxy or VPN while everything else uses the default connection. It runs on Keenetic routers with [Entware](https://github.com/Entware/Entware) and manages the entire split-tunneling pipeline: DNS resolution, ipset population, and iptables redirection.
+- [Prerequisites](Prerequisites) — router requirements, proxy setup
+- [Installation](Installation) — IPK install, manual install
+- [Setup](Setup) — interactive setup wizard walkthrough
+- [Quick Start](Quick-Start) — add your first domains and verify
 
-## Key Features
+## User Guide
 
-- **Group-based routing** — organize domains, IPs, and CIDRs into named groups. Enable or disable entire groups at once.
-- **Web dashboard** — manage groups, view service status, adjust settings, and run diagnostics from your browser.
-- **CLI** — full command-line interface for scripting and automation.
-- **Encrypted DNS** — DNS queries flow through dnsmasq to dnscrypt-proxy for encrypted upstream resolution (DoH/DoT).
-- **Automatic IP tracking** — dnsmasq populates the ipset table in real-time on DNS queries. No batch updates, no stale IPs.
-- **TCP + UDP** — NAT REDIRECT for TCP, TPROXY for UDP. Works with any transparent proxy (ss-redir, xray, sing-box).
-- **Keenetic integration** — NDM hooks automatically restore routing rules on network events (reboots, WAN changes, interface restarts).
-- **Import/export** — share group configurations as YAML files.
+- [Web UI](Web-UI) — dashboard, groups, settings, diagnostics
+- [Managing Groups](Managing-Groups) — create, import/export, bulk add
+- [DNS Configuration](DNS-Configuration) — dnsmasq, dnscrypt-proxy, cache
+- [Proxy Setup](Proxy-Setup) — transparent proxy configuration
 
-## Quick Install
+## Reference
 
-```sh
-# Download the latest IPK from GitHub Releases
-opkg install netshunt_<version>_aarch64.ipk
+- [CLI Reference](CLI-Reference) — all commands, flags, examples
+- [Configuration](Configuration) — config.yaml and groups.yaml schema
+- [API Reference](API-Reference) — HTTP endpoints for programmatic control
+- [NDM Hooks](NDM-Hooks) — Keenetic hook scripts
 
-# Run the interactive setup wizard
-netshunt setup
+## Architecture
 
-# Add your first domain
-netshunt add example.com
+- [Overview](Architecture) — system design and components
+- [Traffic Flow](Traffic-Flow) — DNS → ipset → iptables → proxy pipeline
+- [Reconciler](Reconciler) — state machine internals
 
-# Open the web UI
-# http://<router-ip>:8080
-```
+## Troubleshooting
 
-## How It Works
+- [Common Issues](Troubleshooting) — FAQ and fixes
+- [Diagnostics](Diagnostics) — health checks and debug commands
+- [Uninstall](Uninstall) — clean removal
 
-1. You add domains/IPs to groups (via CLI or web UI)
-2. dnsmasq resolves DNS queries and automatically adds resolved IPs to the kernel ipset table
-3. iptables rules redirect matching traffic to your transparent proxy
+## Development
 
-```mermaid
-flowchart LR
-    Client([LAN Client])
-    Client -->|DNS query| dnsmasq[dnsmasq :53]
-    dnsmasq -->|forward| dnscrypt[dnscrypt-proxy :9153]
-    dnscrypt -->|DoH / DoT| upstream((Encrypted Upstream DNS))
-    dnsmasq -.->|resolved IPs| ipset[(ipset bypass)]
-
-    Client -->|TCP / UDP| iptables{iptables PREROUTING}
-    iptables -->|match ipset| proxy[Transparent Proxy :1080]
-    iptables -->|no match| direct((Default Route))
-    proxy -->|tunnel| internet((Internet))
-```
-
-## Documentation
-
-| Section | Description |
-|---|---|
-| [Getting Started](Prerequisites) | Prerequisites, installation, setup wizard, first steps |
-| [User Guide](Web-UI) | Web UI, managing groups, DNS configuration, proxy setup |
-| [Reference](CLI-Reference) | CLI commands, configuration files, API endpoints, NDM hooks |
-| [Architecture](Architecture) | System design, traffic flow, reconciler internals |
-| [Troubleshooting](Troubleshooting) | Common issues, diagnostics commands, uninstall |
-| [Contributing](Contributing) | Building from source, testing, packaging |
+- [Contributing](Contributing) — building from source, testing, packaging
