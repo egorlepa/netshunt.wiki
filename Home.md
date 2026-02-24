@@ -1,6 +1,6 @@
 Selective traffic routing through a transparent proxy for Keenetic routers running Entware.
 
-netshunt manages DNS-based routing rules to selectively route traffic for specific domains and IPs through a SOCKS5 proxy using dnsmasq, ipset, and iptables.
+netshunt manages DNS-based routing rules to selectively route traffic for specific domains and IPs through a proxy using dnsmasq, ipset, and iptables.
 
 ### Key Features
 
