@@ -1,5 +1,3 @@
-# Alternatives
-
 There are several tools for selective traffic routing on Keenetic routers. This page compares them to help you understand the differences and choose the right one.
 
 ## Routing Approaches
