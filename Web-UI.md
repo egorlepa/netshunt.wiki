@@ -42,6 +42,20 @@ Each shunt shows its entries as a list. You can:
 - **Import** — paste YAML to import shunts (see [Managing Shunts](Managing-Shunts) for the format)
 - **Export** — download all shunts as a YAML file
 
+## Geosite Page
+
+Navigate to `/geosite` to browse and import domain categories from the [v2fly domain-list-community](https://github.com/v2fly/domain-list-community).
+
+- **Download** — fetch the latest `dlc.dat` database (first use)
+- **Search** — filter 1400+ categories by name
+- **Import** — import a category as a read-only shunt with all its domains
+- **Remove** — delete an imported geosite shunt
+- **Update** — re-download the database and refresh all imported shunts
+
+Imported shunts appear on the Shunts page with a yellow **geosite** badge and read-only entries.
+
+See [Geosite Integration](Geosite) for full details.
+
 ## Settings Page
 
 Navigate to `/settings` to configure netshunt.

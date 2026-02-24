@@ -120,6 +120,12 @@ All shunt operations are also available in the [Web UI](Web-UI) at `/shunts`:
 - Enable/disable shunts
 - Import/export as YAML
 
+## Geosite Categories
+
+Instead of adding domains manually, you can import entire curated domain categories from the v2fly domain-list-community database. Imported geosite shunts are read-only and updated from the database.
+
+See [Geosite Integration](Geosite) for details.
+
 ## Daemon Interaction
 
 When the daemon is running, CLI commands automatically delegate to it via HTTP API. This ensures changes are applied atomically and the daemon reconciles state immediately.

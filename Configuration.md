@@ -76,7 +76,15 @@ shunts:
     entries:
       - value: netflix.com
       - value: hulu.com
+  - name: GOOGLE
+    enabled: true
+    source: "geosite:google"
+    entries:
+      - value: google.com
+      - value: youtube.com
 ```
+
+Shunts with a `source` field are managed by [Geosite Integration](Geosite) and should not be edited manually. Their entries are replaced on database updates.
 
 See [Managing Shunts](Managing-Shunts) for import/export operations.
 
@@ -89,6 +97,7 @@ These files are managed by netshunt. Don't edit them manually — they'll be ove
 | `/opt/etc/dnsmasq.conf` | Main dnsmasq configuration |
 | `/opt/etc/dnsmasq.d/netshunt.dnsmasq` | dnsmasq ipset directives (one per domain) |
 | `/opt/etc/init.d/S96netshunt` | Daemon init.d script |
+| `/opt/etc/netshunt/dlc.dat` | v2fly geosite database (downloaded on demand) |
 
 ## Runtime Files
 
