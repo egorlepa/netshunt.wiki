@@ -29,5 +29,8 @@
 - [Diagnostics](Diagnostics)
 - [Uninstall](Uninstall)
 
+**Comparison**
+- [Alternatives](Alternatives)
+
 **Development**
 - [Contributing](Contributing)
