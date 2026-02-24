@@ -1,38 +1,18 @@
-Selective traffic routing through a transparent proxy for Keenetic routers. See the [README](https://github.com/egorlepa/netshunt) for a project overview.
+Selective traffic routing through a transparent proxy for Keenetic routers running Entware.
 
-## Getting Started
+netshunt manages DNS-based routing rules to selectively route traffic for specific domains and IPs through a SOCKS5 proxy using dnsmasq, ipset, and iptables.
 
-- [Prerequisites](Prerequisites) — router requirements, proxy setup
-- [Installation](Installation) — IPK install, manual install
-- [Setup](Setup) — interactive setup wizard walkthrough
-- [Quick Start](Quick-Start) — add your first domains and verify
+### Key Features
 
-## User Guide
+- **Shunt-based routing** — organize domains, IPs, and CIDRs into named groups that route through the proxy
+- **Web dashboard** — manage shunts, monitor services, run diagnostics, and configure settings
+- **Geosite integration** — import curated domain categories (google, netflix, etc.) from the [v2fly domain-list-community](https://github.com/v2fly/domain-list-community)
+- **CLI + HTTP API** — full control from the terminal or programmatically
+- **Encrypted DNS** — built-in dnscrypt-proxy integration
 
-- [Web UI](Web-UI) — dashboard, shunts, settings, diagnostics
-- [Managing Shunts](Managing-Shunts) — create, import/export, bulk add
-- [DNS Configuration](DNS-Configuration) — dnsmasq, dnscrypt-proxy, cache
-- [Proxy Setup](Proxy-Setup) — transparent proxy configuration
+### Get Started
 
-## Reference
-
-- [CLI Reference](CLI-Reference) — all commands, flags, examples
-- [Configuration](Configuration) — config.yaml and shunts.yaml schema
-- [API Reference](API-Reference) — HTTP endpoints for programmatic control
-- [NDM Hooks](NDM-Hooks) — Keenetic hook scripts
-
-## Architecture
-
-- [Overview](Architecture) — system design and components
-- [Traffic Flow](Traffic-Flow) — DNS → ipset → iptables → proxy pipeline
-- [Reconciler](Reconciler) — state machine internals
-
-## Troubleshooting
-
-- [Common Issues](Troubleshooting) — FAQ and fixes
-- [Diagnostics](Diagnostics) — health checks and debug commands
-- [Uninstall](Uninstall) — clean removal
-
-## Development
-
-- [Contributing](Contributing) — building from source, testing, packaging
+1. Check [Prerequisites](Prerequisites) for router requirements
+2. Follow the [Installation](Installation) guide
+3. Run [Setup](Setup) to configure your router
+4. Try the [Quick Start](Quick-Start) to add your first domains
