@@ -95,23 +95,26 @@ If TPROXY is not available, netshunt still works — only TCP traffic will be pr
 
 ## Verifying the Proxy
 
-After setting up both the proxy and netshunt:
-
-1. Check that the proxy is listening:
+After setting up both the proxy and netshunt, run the full pipeline check:
 
 ```sh
 netshunt test
 ```
 
-Look for:
+This verifies both that the proxy is listening and that traffic actually flows through it:
 
 ```
-  ✓ routing: redirect (port 1080) — active
+  ✓ proxy: listening on 127.0.0.1:1080
+  ✓ connectivity: HTTP 204
+  ...
+  Domain probe: ifconfig.me
+    ✓ 34.117.59.81 in ipset
 ```
 
-If it says "inactive", the proxy is not listening on the configured port.
+- **proxy** — checks that something is listening on the configured port
+- **connectivity** — makes an outbound HTTP request through the tunnel to verify end-to-end reachability
 
-2. Open `https://ifconfig.me` in a browser on a device behind the router. You should see the proxy's exit IP, not your real IP.
+As a final sanity check, open `https://ifconfig.me` in a browser on a LAN device. You should see the proxy's exit IP, not your real IP.
 
 ## Changing the Port
 
