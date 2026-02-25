@@ -96,12 +96,12 @@ control.tar.gz         # Package metadata
   postrm               # Post-remove script (cleanup)
   conffiles            # Protected config files
 data.tar.gz            # File tree
-  opt/bin/netshunt                          # Binary
-  opt/etc/netshunt/ndm/fs.d/100-ipset      # NDM hooks
-  opt/etc/netshunt/ndm/netfilter.d/...
-  opt/etc/netshunt/ndm/ifstatechanged.d/...
+  opt/bin/netshunt                                      # Binary
+  opt/etc/netshunt/ndm/fs.d/100-ipset                  # NDM hooks
+  opt/etc/netshunt/ndm/netfilter.d/100-proxy-redirect
+  opt/etc/netshunt/ndm/ifstatechanged.d/100-ifstate
   opt/etc/netshunt/ndm/wan.d/internet-up
-  opt/etc/netshunt/init.d/S96netshunt       # Init script
+  opt/etc/netshunt/init.d/S96netshunt                   # Init script
 ```
 
 ## Project Layout
