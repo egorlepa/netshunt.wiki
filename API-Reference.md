@@ -1,4 +1,4 @@
-The daemon serves an HTTP API on the configured listen address (default `:8080`). The API is primarily used by the HTMX-based web UI, but can be called directly for scripting and automation.
+The daemon serves an HTTP API on the configured listen address (default `:8765`). The API is primarily used by the HTMX-based web UI, but can be called directly for scripting and automation.
 
 ## Endpoints
 
@@ -12,6 +12,7 @@ The daemon serves an HTTP API on the configured listen address (default `:8080`)
 | `GET` | `/shunts/{name}` | Shunt detail page |
 | `GET` | `/settings` | Settings page |
 | `GET` | `/diagnostics` | Diagnostics page |
+| `GET` | `/geosite` | Geosite browser page |
 
 ### Shunt Mutations
 
@@ -27,7 +28,7 @@ The daemon serves an HTTP API on the configured listen address (default `:8080`)
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/shunts/{name}/entries` | Add an entry (form field: `value`) |
-| `DELETE` | `/shunts/{name}/entries/{value}` | Delete an entry |
+| `DELETE` | `/shunts/{name}/entries/{value...}` | Delete an entry (`{value...}` allows slashes, e.g. for CIDRs) |
 | `POST` | `/shunts/{name}/entries/bulk` | Bulk add entries (form field: `values`, newline-separated) |
 
 ### Import/Export
@@ -43,6 +44,15 @@ The daemon serves an HTTP API on the configured listen address (default `:8080`)
 |---|---|---|
 | `PUT` | `/settings` | Update settings (form-encoded fields matching config) |
 
+### Geosite
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/geosite/download` | Download the v2fly geosite database |
+| `POST` | `/geosite/update` | Re-download and refresh the geosite database |
+| `POST` | `/geosite/import/{category}` | Import a geosite category as a shunt |
+| `DELETE` | `/geosite/import/{category}` | Remove a previously imported geosite shunt |
+
 ### Actions
 
 | Method | Path | Description |
@@ -56,6 +66,7 @@ The daemon serves an HTTP API on the configured listen address (default `:8080`)
 |---|---|---|
 | `GET` | `/diagnostics/run` | Run health checks (returns HTML partial) |
 | `POST` | `/diagnostics/probe` | Probe a domain (form field: `domain`) |
+| `GET` | `/diagnostics/logs` | Fetch recent log lines (returns HTML partial) |
 
 ### Health
 
@@ -90,23 +101,23 @@ Errors:
 {"showToast": {"message": "Shunt not found", "type": "error"}}
 ```
 
-## CLI-Daemon Communication
+## Mutation Model
 
-When the daemon is running, CLI commands like `add`, `del`, and `shunt import` communicate with the daemon via these API endpoints. This ensures atomic writes and immediate reconciliation.
+All mutations (adding/removing entries, creating shunts, etc.) go through the web UI or HTTP API. There are no CLI mutation commands. The API is the sole interface for all changes, ensuring atomic writes and immediate reconciliation.
 
 ## Examples
 
 ```sh
 # Add an entry via curl
-curl -X POST http://localhost:8080/shunts/Default/entries \
+curl -X POST http://localhost:8765/shunts/Default/entries \
   -d "value=example.com"
 
 # Trigger reconciliation
-curl -X POST http://localhost:8080/actions/reconcile
+curl -X POST http://localhost:8765/actions/reconcile
 
 # Check readiness
-curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ready
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8765/ready
 
 # Export shunts
-curl -s http://localhost:8080/shunts/export
+curl -s http://localhost:8765/shunts/export
 ```

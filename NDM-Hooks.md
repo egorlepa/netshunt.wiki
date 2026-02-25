@@ -8,8 +8,7 @@ Hooks are installed to `/opt/etc/ndm/` subdirectories:
 |---|---|---|
 | `fs.d/` | `100-ipset` | Filesystem ready (Entware mounted) |
 | `netfilter.d/` | `100-proxy-redirect` | iptables rules rebuilt by the system |
-| `netfilter.d/` | `100-dns-local` | DNS-related netfilter rules changed |
-| `ifstatechanged.d/` | `100-unblock` | Network interface state changed |
+| `ifstatechanged.d/` | `100-ifstate` | Network interface state changed |
 | `wan.d/` | `internet-up` | WAN connection established |
 
 ## What Each Hook Does
@@ -24,31 +23,23 @@ netshunt hook fs start
 
 ### `netfilter.d/100-proxy-redirect` — Netfilter Rebuild
 
-Triggered when Keenetic rebuilds its iptables rules (after boot, firmware update, or configuration change). Re-installs the NSHUNT chains and redirect/TPROXY rules.
+Triggered when Keenetic rebuilds its iptables rules (after boot, firmware update, or configuration change). Re-installs the NSHUNT chains, redirect/TPROXY rules, and DNS DNAT rules.
 
 ```sh
-netshunt hook netfilter nat filter
+netshunt hook netfilter iptables nat
 ```
 
-### `netfilter.d/100-dns-local` — DNS Local
+### `ifstatechanged.d/100-ifstate` — Interface State Changed
 
-Installs DNAT rules to redirect all DNS traffic (port 53) from the LAN to the local dnsmasq. This ensures clients can't bypass the local DNS by hardcoding external DNS servers.
-
-```sh
-netshunt hook netfilter nat filter
-```
-
-### `ifstatechanged.d/100-unblock` — Interface State Changed
-
-Triggered when a network interface goes up or down. Runs a full reconciliation to ensure routing state is consistent.
+Triggered when a network interface goes up or down. Re-establishes (or tears down) iptables redirect rules for the configured interface.
 
 ```sh
-netshunt hook ifstate --id br0 --system-name br0 --connected true --link up --up true
+netshunt hook ifstate --id br0 --connected yes --link up --up yes
 ```
 
 ### `wan.d/internet-up` — WAN Connected
 
-Triggered when WAN connectivity is established. Runs a full reconciliation to restore routing rules.
+Triggered when WAN connectivity is established. Delegates a full reconciliation to the running daemon via its HTTP API. No-op if the daemon is not running.
 
 ```sh
 netshunt hook wan start
@@ -86,7 +77,7 @@ In addition to NDM hooks, netshunt installs an init.d script at `/opt/etc/init.d
 /opt/etc/init.d/S96netshunt status   # Check status
 ```
 
-The `S96` prefix ensures netshunt starts after dnsmasq (`S56`) and dnscrypt-proxy (`S09`).
+The `S96` prefix ensures netshunt starts after dnscrypt-proxy (`S09`).
 
 ## Removing Hooks
 
@@ -97,8 +88,7 @@ The hooks are located at:
 ```
 /opt/etc/ndm/fs.d/100-ipset
 /opt/etc/ndm/netfilter.d/100-proxy-redirect
-/opt/etc/ndm/netfilter.d/100-dns-local
-/opt/etc/ndm/ifstatechanged.d/100-unblock
+/opt/etc/ndm/ifstatechanged.d/100-ifstate
 /opt/etc/ndm/wan.d/internet-up
 /opt/etc/init.d/S96netshunt
 ```

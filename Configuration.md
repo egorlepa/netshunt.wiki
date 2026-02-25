@@ -16,8 +16,7 @@ network:
   entware_interface: br0        # Bridge interface for iptables rules
 
 dns:
-  cache_enabled: true           # Enable dnsmasq DNS cache
-  cache_size: 1536              # Number of cached DNS entries
+  listen_addr: ":53"            # Built-in DNS forwarder listen address
 
 dnscrypt:
   port: 9153                    # dnscrypt-proxy listening port
@@ -26,7 +25,7 @@ ipset:
   table_name: bypass            # Kernel ipset table name
 
 daemon:
-  web_listen: ":8080"           # Web UI listen address (host:port or :port)
+  web_listen: ":8765"           # Web UI listen address (host:port or :port)
   log_level: info               # Log level: debug, info, warn, error
 
 excluded_networks:              # CIDRs that always bypass the proxy
@@ -44,11 +43,10 @@ setup_finished: true            # Set to true after successful setup
 | `version` | int | `1` | Config format version |
 | `routing.local_port` | int | `1080` | Transparent proxy listen port |
 | `network.entware_interface` | string | `""` | Bridge interface (e.g., `br0`). If empty, iptables rules apply to all interfaces |
-| `dns.cache_enabled` | bool | `true` | Enable dnsmasq DNS caching |
-| `dns.cache_size` | int | `1536` | Max cached DNS entries |
+| `dns.listen_addr` | string | `:53` | Built-in DNS forwarder listen address |
 | `dnscrypt.port` | int | `9153` | dnscrypt-proxy listen port |
 | `ipset.table_name` | string | `bypass` | ipset hash:net table name |
-| `daemon.web_listen` | string | `:8080` | Web UI listen address |
+| `daemon.web_listen` | string | `:8765` | Web UI listen address |
 | `daemon.log_level` | string | `info` | Daemon log verbosity |
 | `excluded_networks` | []string | private ranges | CIDRs excluded from proxy redirect |
 | `setup_finished` | bool | `false` | Whether setup has been completed |
@@ -57,7 +55,7 @@ setup_finished: true            # Set to true after successful setup
 
 **Path:** `/opt/etc/netshunt/shunts.yaml`
 
-Stores all shunt definitions and their entries. Managed via CLI or Web UI — typically not edited by hand.
+Stores all shunt definitions and their entries. Managed via the Web UI — typically not edited by hand.
 
 ### Format
 
@@ -94,8 +92,6 @@ These files are managed by netshunt. Don't edit them manually — they'll be ove
 
 | File | Description |
 |---|---|
-| `/opt/etc/dnsmasq.conf` | Main dnsmasq configuration |
-| `/opt/etc/dnsmasq.d/netshunt.dnsmasq` | dnsmasq ipset directives (one per domain) |
 | `/opt/etc/init.d/S96netshunt` | Daemon init.d script |
 | `/opt/etc/netshunt/dlc.dat` | v2fly geosite database (downloaded on demand) |
 
@@ -104,10 +100,8 @@ These files are managed by netshunt. Don't edit them manually — they'll be ove
 | File | Description |
 |---|---|
 | `/var/run/netshunt.pid` | Daemon PID file |
-| `/var/run/opt-dnsmasq.pid` | dnsmasq PID file |
 
 ## Applying Changes
 
 - **Web UI**: changes to settings trigger automatic reconciliation
-- **CLI with daemon running**: commands delegate to the daemon, which reconciles
-- **Manual config edit**: run `netshunt reconcile` or restart the daemon
+- **Manual config edit**: restart the daemon to apply changes

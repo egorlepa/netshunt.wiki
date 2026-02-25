@@ -1,13 +1,13 @@
 Selective traffic routing through a transparent proxy for Keenetic routers running Entware.
 
-netshunt manages DNS-based routing rules to selectively route traffic for specific domains and IPs through a proxy using dnsmasq, ipset, and iptables.
+netshunt manages DNS-based routing rules to selectively route traffic for specific domains and IPs through a proxy using a built-in DNS forwarder, ipset, and iptables.
 
 ### Key Features
 
 - **Shunt-based routing** — organize domains, IPs, and CIDRs into named groups that route through the proxy
 - **Web dashboard** — manage shunts, monitor services, run diagnostics, and configure settings
 - **Geosite integration** — import curated domain categories (google, netflix, etc.) from the [v2fly domain-list-community](https://github.com/v2fly/domain-list-community)
-- **CLI + HTTP API** — full control from the terminal or programmatically
+- **Web UI + HTTP API** — manage everything from the browser or programmatically
 - **Encrypted DNS** — built-in dnscrypt-proxy integration
 
 ### Get Started

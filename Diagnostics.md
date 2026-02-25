@@ -9,13 +9,13 @@ netshunt test
 ```
 
 ```
-  ✓ dnsmasq: running
+  ✓ dns forwarder: responding on :53
   ✓ dnscrypt-proxy: running
   ✓ netshunt: running
-  ✓ routing: redirect (port 1080) — active
+  ✓ proxy: listening on 127.0.0.1:1080
+  ✓ connectivity: HTTP 204
   ✓ ipset: 15 entries
   ✓ iptables: NSHUNT chain in nat table
-  ✓ dnsmasq config: 8 domains
   ✓ shunts: 2 enabled, 12 entries
 
   Domain probe: ifconfig.me
@@ -26,13 +26,13 @@ netshunt test
 
 | Check | What It Tests | Failure Means |
 |---|---|---|
-| dnsmasq | Service installed and running | DNS pipeline is broken |
+| dns forwarder | Built-in DNS forwarder is responding | DNS pipeline is broken |
 | dnscrypt-proxy | Service installed and running | Encrypted DNS upstream unavailable |
 | netshunt | Daemon installed and running | Web UI and auto-reconciliation offline |
-| routing | Something listening on the proxy port | Transparent proxy is not running |
+| proxy | TCP dial to the configured local port | Transparent proxy is not running |
+| connectivity | HTTP GET to a known connectivity endpoint | No internet access or routing failure |
 | ipset | `bypass` table exists and has entries | No IPs are being tracked for routing |
 | iptables | `NSHUNT` chain exists in the nat table | Traffic is not being redirected |
-| dnsmasq config | ipset config file exists and has domains | dnsmasq won't populate ipset on DNS queries |
 | shunts | At least one enabled shunt with entries | Nothing to route |
 
 ### Custom Domain Probe
@@ -61,7 +61,6 @@ netshunt debug
 
 ```
 --- Services ---
-dnsmasq                   installed=true  running=true
 dnscrypt-proxy2           installed=true  running=true
 netshunt                  installed=true  running=true
 ```
@@ -93,14 +92,6 @@ num  target     prot opt source    destination
 4    REDIRECT   tcp  --  0.0.0.0/0  0.0.0.0/0  match-set bypass dst redir ports 1080
 ```
 
-**dnsmasq ipset config** — generated directives:
-
-```
---- dnsmasq ipset config ---
-ipset=/example.com/bypass
-ipset=/ifconfig.me/bypass
-```
-
 **Config** — current configuration values:
 
 ```
@@ -108,24 +99,24 @@ ipset=/ifconfig.me/bypass
 Routing port:      1080
 DNSCrypt port:     9153
 Interface:         br0
-Web listen:        :8080
+Web listen:        :8765
 Setup finished:    true
 ```
 
 ## DNS Test (`netshunt dns test`)
 
-Test DNS resolution through the local dnsmasq:
+Test DNS resolution via local forwarder:
 
 ```sh
 netshunt dns test example.com
 ```
 
 ```
-Resolving example.com via 127.0.0.1 (dnsmasq)...
+Resolving example.com via 127.0.0.1 (forwarder)...
   93.184.216.34
 ```
 
-Verifies that dnsmasq is resolving and returning IPs. If this fails, the DNS pipeline is broken.
+Verifies that the built-in DNS forwarder is resolving and returning IPs. If this fails, the DNS pipeline is broken.
 
 ## dnscrypt-proxy Status (`netshunt dns crypt-status`)
 
@@ -143,7 +134,8 @@ dnscrypt-proxy:
 
 ## Web UI Diagnostics
 
-The `/diagnostics` page in the web UI provides the same capabilities:
+The `/diagnostics` page in the web UI provides the same capabilities and more:
 
 - **Run checks** — equivalent to `netshunt test`
 - **Domain probe** — enter a domain, see if it resolves and appears in ipset
+- **Logs** — view the last 500 daemon log lines inline, with a Refresh button

@@ -12,25 +12,23 @@ This removes everything netshunt has configured, in order:
 | 2 | Stop dnscrypt-proxy |
 | 3 | Remove iptables rules (NSHUNT chains, TPROXY rules, DNS DNAT) |
 | 4 | Flush and destroy the ipset table |
-| 5 | Stop dnsmasq |
-| 6 | Disable dns-override (returns DNS control to Keenetic) |
-| 7 | Remove dnsmasq config files |
-| 8 | Remove init.d script |
-| 9 | Remove NDM hooks |
-| 10 | Remove netshunt config (**shunts are preserved**) |
+| 5 | Disable dns-override (returns DNS control to Keenetic) |
+| 6 | Remove init.d script |
+| 7 | Remove NDM hooks |
+| 8 | Remove netshunt config (**shunts are preserved**) |
 
 After uninstall:
 
 ```
 netshunt removed. Shunts preserved in /opt/etc/netshunt/shunts.yaml
 Next steps:
-  opkg remove netshunt dnsmasq-full dnscrypt-proxy2
+  opkg remove netshunt dnscrypt-proxy2
 ```
 
 ## What's Preserved
 
 - **Shunts file** (`/opt/etc/netshunt/shunts.yaml`) — kept so you can reinstall without losing your domain lists
-- **System packages** — dnsmasq, dnscrypt-proxy, ipset, etc. are not removed (you may need them for other purposes)
+- **System packages** — dnscrypt-proxy, ipset, etc. are not removed (you may need them for other purposes)
 
 ## Full Cleanup
 
@@ -48,7 +46,7 @@ rmdir /opt/etc/netshunt 2>/dev/null
 rm -f /opt/bin/netshunt
 
 # Optionally remove system packages
-opkg remove netshunt dnsmasq-full dnscrypt-proxy2
+opkg remove netshunt dnscrypt-proxy2
 ```
 
 ## Reinstalling

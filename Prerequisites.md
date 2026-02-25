@@ -23,14 +23,13 @@ Required packages are declared as opkg dependencies in the netshunt IPK package 
 | ipset | `ipset` | Kernel IP set management |
 | iptables | `iptables` | Firewall rules (NAT REDIRECT, TPROXY) |
 | ip | `ip-full` | Policy routing for TPROXY (UDP) |
-| dnsmasq | `dnsmasq-full` | DNS server with ipset support |
 | dnscrypt-proxy | `dnscrypt-proxy2` | Encrypted DNS resolution (DoH/DoT) |
 
 If installing manually (without the IPK), install them yourself:
 
 ```sh
 opkg update
-opkg install ipset iptables ip-full dnsmasq-full dnscrypt-proxy2
+opkg install ipset iptables ip-full dnscrypt-proxy2
 ```
 
 ## Optional: TPROXY Support
@@ -38,5 +37,7 @@ opkg install ipset iptables ip-full dnsmasq-full dnscrypt-proxy2
 UDP proxying requires the `xt_TPROXY` iptables module. If your iptables build doesn't include it, the setup wizard will offer to upgrade. Without TPROXY, only TCP traffic will be proxied (which covers most use cases).
 
 ## Next Steps
+
+DNS resolution is handled by netshunt's built-in DNS forwarder — no external DNS server (e.g., dnsmasq) is required.
 
 Once you have Entware, a transparent proxy running, and the required packages — proceed to [Installation](Installation).

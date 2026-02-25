@@ -4,9 +4,21 @@ Shunts are named collections of domains, IPs, and CIDRs. Entries in enabled shun
 
 | Type | Example | How It Works |
 |---|---|---|
-| Domain | `example.com` | dnsmasq resolves DNS and adds IPs to ipset automatically |
+| Domain (suffix) | `example.com` or `domain:example.com` | Matches the domain and all subdomains; DNS forwarder resolves and adds IPs to ipset |
+| Domain (exact) | `full:example.com` | Matches only the exact domain; DNS forwarder resolves and adds IPs to ipset |
+| Domain (keyword) | `keyword:example` | Matches any domain containing the substring; DNS forwarder resolves and adds IPs to ipset |
+| Domain (regexp) | `regexp:\.example\.` | Matches domains against the regular expression; DNS forwarder resolves and adds IPs to ipset |
 | IP | `93.184.216.34` | Added directly to the ipset table |
 | CIDR | `10.0.0.0/24` | Added directly to the ipset table |
+
+### Domain Match Prefixes
+
+Bare domains (without a prefix) use suffix matching by default — `example.com` matches `example.com`, `www.example.com`, `sub.example.com`, etc. Use prefixes for other match types:
+
+- `domain:` — explicit suffix match (same as bare domain)
+- `full:` — exact match only
+- `keyword:` — substring match anywhere in the domain
+- `regexp:` — regular expression match
 
 ### Entry Normalization
 
@@ -18,79 +30,7 @@ Entries are automatically cleaned when added:
 - Converted to lowercase
 - Duplicates are rejected
 
-## CLI Shunt Management
-
-### Create and Delete
-
-```sh
-# Create a shunt with a description
-netshunt shunt create streaming -d "Streaming services"
-
-# Delete a shunt
-netshunt shunt delete streaming
-```
-
-### Enable and Disable
-
-```sh
-# Disable a shunt (entries preserved, routing stopped)
-netshunt shunt disable streaming
-
-# Re-enable
-netshunt shunt enable streaming
-```
-
-### List Shunts
-
-```sh
-netshunt shunt list
-```
-
-Output:
-
-```
-  Default              [enabled] 3 entries
-  streaming            [disabled] 5 entries — Streaming services
-```
-
-### Add and Remove Entries
-
-```sh
-# Add to a specific shunt
-netshunt add -s streaming netflix.com
-
-# Remove from a specific shunt
-netshunt del -s streaming netflix.com
-
-# Add to the Default shunt (no -s flag needed)
-netshunt add example.com
-```
-
-## Import and Export
-
-Shunts can be shared as YAML files.
-
-### Export
-
-```sh
-# Export all shunts to stdout
-netshunt shunt export
-
-# Export all shunts to a file
-netshunt shunt export -o shunts.yaml
-
-# Export a single shunt
-netshunt shunt export streaming
-```
-
-### Import
-
-```sh
-# Import from a file
-netshunt shunt import shunts.yaml
-```
-
-### YAML Format
+## YAML Format
 
 ```yaml
 shunts:
@@ -113,12 +53,14 @@ Import merges shunts: existing shunts with the same name are updated, new shunts
 
 ## Web UI
 
-All shunt operations are also available in the [Web UI](Web-UI) at `/shunts`:
+All shunt operations are available in the [Web UI](Web-UI) at `/shunts`:
 
 - Create/delete shunts
 - Add single entries or bulk add (paste multiple entries, one per line)
 - Enable/disable shunts
 - Import/export as YAML
+
+The web UI is the primary interface for managing shunts and entries.
 
 ## Geosite Categories
 
@@ -128,11 +70,4 @@ See [Geosite Integration](Geosite) for details.
 
 ## Daemon Interaction
 
-When the daemon is running, CLI commands automatically delegate to it via HTTP API. This ensures changes are applied atomically and the daemon reconciles state immediately.
-
-When the daemon is not running, CLI commands write directly to the shunts file (`/opt/etc/netshunt/shunts.yaml`). A note reminds you to start the daemon to reconcile:
-
-```
-Added "example.com" to shunt "Default"
-Note: daemon is not running — start it to reconcile changes.
-```
+Shunt mutations (create, delete, add/remove entries, enable/disable, import) are performed through the web UI or HTTP API. The daemon reconciles state immediately after each change.

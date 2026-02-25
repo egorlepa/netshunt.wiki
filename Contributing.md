@@ -64,7 +64,9 @@ mage test
 
 Tests are in:
 - `internal/shunt/store_test.go` — shunt store operations
-- `internal/dns/dnsmasq_test.go` — dnsmasq config generation
+- `internal/dns/matcher_test.go` — domain matcher
+- `internal/dns/tracker_test.go` — domain-to-IP tracker
+- `internal/geosite/geosite_test.go` — geosite database parsing
 
 ## Deploying to Router
 
@@ -77,8 +79,8 @@ scp dist/netshunt_aarch64 root@<router-ip>:/opt/bin/netshunt
 
 # Or build and install the full package
 mage package
-scp dist/netshunt_0.0.6_aarch64.ipk root@<router-ip>:/tmp/
-ssh root@<router-ip> opkg install /tmp/netshunt_0.0.6_aarch64.ipk
+scp dist/netshunt_<version>_aarch64.ipk root@<router-ip>:/tmp/
+ssh root@<router-ip> opkg install /tmp/netshunt_<version>_aarch64.ipk
 ```
 
 ## IPK Package Structure
@@ -117,7 +119,7 @@ Key directories:
 | `internal/shunt/` | Shunt/entry types and storage |
 | `internal/routing/` | iptables routing mode |
 | `internal/netfilter/` | ipset and iptables wrappers |
-| `internal/dns/` | dnsmasq and dnscrypt integration |
+| `internal/dns/` | DNS forwarder, matcher, tracker, dnscrypt integration |
 | `internal/web/` | Web server, handlers, templates |
 | `internal/deploy/` | Setup and deployment logic |
 | `internal/healthcheck/` | Diagnostic checks |

@@ -51,15 +51,12 @@ To modify which domains are routed, manage the import from the Geosite page. To 
 
 ## Domain Filtering
 
-Not all entries from v2fly domain lists are imported. netshunt only imports:
+All four v2fly entry types are imported with their corresponding match type:
 
-- **Domain** entries (e.g., `google.com` and all subdomains)
-- **Full** entries (exact domain matches, e.g., `specific.google.com`)
-
-These entry types are skipped because netshunt cannot express them:
-
-- **Keyword** entries (substring matches)
-- **Regex** entries (regular expression patterns)
+- **Domain** entries → suffix match (e.g., `google.com` matches all subdomains)
+- **Full** entries → exact match (imported with `full:` prefix, e.g., `full:specific.google.com`)
+- **Keyword** entries → substring match (imported with `keyword:` prefix, e.g., `keyword:google`)
+- **Regex** entries → regular expression match (imported with `regexp:` prefix, e.g., `regexp:\.google\.`)
 
 ## Storage
 

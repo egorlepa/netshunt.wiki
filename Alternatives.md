@@ -7,7 +7,7 @@ Tools in this space fall into three categories based on how they handle traffic:
 ### Kernel-level selective routing (netshunt, kvas, keen-pbr)
 
 ```
-Client DNS query → dnsmasq resolves → IP added to ipset
+Client DNS query → DNS forwarder resolves → IP added to ipset
 Client TCP/UDP   → iptables checks dst IP against ipset → redirect to proxy/interface
 ```
 
@@ -46,7 +46,7 @@ No proxy at all. These tools modify packets at the netfilter level to defeat Dee
 | **Packaging** | IPK (opkg) | Install script | IPK (opkg) | tar + install script | IPK (opkg) |
 | **Shunt groups** | Yes — named, toggleable collections | No | List-based | No | N/A |
 | **Geosite** | v2fly (on-demand update) | No | External lists | v2fly + AntiZapret + AntiFilter | Domain lists |
-| **DNS** | dnsmasq + dnscrypt-proxy2 | dnsmasq + dnscrypt-proxy2 (or AdGuardHome) | dnsmasq | Xray built-in DNS | N/A |
+| **DNS** | Built-in Go forwarder + dnscrypt-proxy2 | dnsmasq + dnscrypt-proxy2 (or AdGuardHome) | dnsmasq | Xray built-in DNS | N/A |
 | **UDP support** | TPROXY with graceful degradation | Depends on backend | Via routing table | Limited | QUIC support |
 | **NDM hooks** | Idempotent hooks for fs, netfilter, wan, ifstatechanged | Init script | netfilter.d + ifstatechanged.d | Init.d autostart | NDM hooks |
 | **Unit tests** | Yes | No | No | No | No |
@@ -57,7 +57,7 @@ No proxy at all. These tools modify packets at the netfilter level to defeat Dee
 
 ### netshunt vs kvas
 
-[kvas](https://github.com/qzeleza/kvas) is the spiritual predecessor to netshunt. Both use the same core stack (dnsmasq + ipset + iptables + dnscrypt-proxy2) and the same kernel-level routing principle.
+[kvas](https://github.com/qzeleza/kvas) is the spiritual predecessor to netshunt. Both use the same kernel-level routing principle (ipset + iptables), though netshunt uses a built-in DNS forwarder while kvas relies on dnsmasq.
 
 netshunt improves on kvas by:
 - Rewriting everything in Go instead of shell scripts — typed, testable, maintainable
@@ -71,7 +71,7 @@ netshunt improves on kvas by:
 
 ### netshunt vs keen-pbr
 
-[keen-pbr](https://github.com/maksimkurb/keen-pbr) is the closest architectural relative — also written in Go, also uses dnsmasq + ipset + iptables at the kernel level.
+[keen-pbr](https://github.com/maksimkurb/keen-pbr) is the closest architectural relative — also written in Go, also uses ipset + iptables at the kernel level.
 
 The key difference is **what they route to**:
 - **netshunt** redirects matched traffic to a **local proxy port** (REDIRECT/TPROXY). You run a transparent proxy (xray, sing-box, etc.) that forwards traffic through a tunnel.
@@ -87,7 +87,7 @@ This means every connection on the router — proxied or not — passes through 
 
 Xkeen also tightly couples to Xray: it installs, configures, updates, and runs the Xray binary. netshunt is proxy-agnostic — swap from xray to sing-box without changing a single routing rule.
 
-Xkeen's advantage is Xray's powerful routing engine: regex domain matching, protocol sniffing, GeoIP rules, FakeDNS. netshunt is limited to suffix matching via dnsmasq's `ipset=` directive.
+Xkeen's advantage is Xray's powerful routing engine: protocol sniffing, GeoIP rules, FakeDNS. netshunt's built-in DNS forwarder supports suffix, exact, keyword, and regexp domain matching.
 
 ### netshunt vs nfqws/zapret
 

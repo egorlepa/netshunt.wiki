@@ -5,7 +5,7 @@ This page explains exactly how traffic flows through netshunt's split-tunneling 
 ```mermaid
 sequenceDiagram
     participant Client as LAN Client
-    participant DNS as dnsmasq :53
+    participant DNS as netshunt forwarder :53
     participant Crypt as dnscrypt-proxy :9153
     participant IPSet as ipset "bypass"
     participant IPT as iptables PREROUTING
@@ -16,8 +16,9 @@ sequenceDiagram
     Client->>DNS: DNS query: example.com?
     DNS->>Crypt: forward (encrypted upstream)
     Crypt-->>DNS: A: 93.184.216.34
-    DNS->>IPSet: add 93.184.216.34 (ipset= match)
-    DNS-->>Client: 93.184.216.34
+    DNS->>DNS: matcher: domain matches?
+    DNS->>IPSet: tracker: add 93.184.216.34
+    DNS-->>Client: 93.184.216.34 (AAAA stripped)
 
     Note over Client,VPN: Connection Phase
     Client->>IPT: TCP SYN → 93.184.216.34
@@ -32,17 +33,19 @@ sequenceDiagram
 ## Step-by-Step: Domain Entry
 
 1. A device on the LAN requests `example.com`
-2. The DNS query reaches **dnsmasq** on port 53
-3. dnsmasq forwards the query to **dnscrypt-proxy** on port 9153 for encrypted resolution
+2. The DNS query reaches the **netshunt forwarder** on port 53
+3. The forwarder forwards the query to **dnscrypt-proxy** on port 9153 for encrypted resolution
 4. dnscrypt-proxy resolves via DoH/DoT upstream and returns `93.184.216.34`
-5. dnsmasq checks its `ipset=` directives — `example.com` matches → adds `93.184.216.34` to the `bypass` ipset table
-6. dnsmasq returns the IP to the client
-7. The client opens a TCP connection to `93.184.216.34`
-8. The packet hits **iptables PREROUTING**
-9. Excluded networks (private ranges) are checked first — no match
-10. The ipset match finds `93.184.216.34` in the `bypass` set
-11. The packet is redirected to the local transparent proxy port (1080)
-12. The proxy forwards it through the VPN/tunnel
+5. The forwarder checks its **matcher** — `example.com` matches (suffix, exact, keyword, or regexp rule)
+6. The **tracker** adds `93.184.216.34` to the `bypass` ipset table (IP persists until the domain is removed or daemon restarts)
+7. AAAA records are stripped from the response to prevent IPv6 bypass
+8. The forwarder returns the IP to the client
+9. The client opens a TCP connection to `93.184.216.34`
+10. The packet hits **iptables PREROUTING**
+11. Excluded networks (private ranges) are checked first — no match
+12. The ipset match finds `93.184.216.34` in the `bypass` set
+13. The packet is redirected to the local transparent proxy port (1080)
+14. The proxy forwards it through the VPN/tunnel
 
 ## Step-by-Step: Direct IP/CIDR Entry
 
@@ -124,13 +127,13 @@ Additional excluded networks can be configured in `config.yaml`.
 
 ## DNS DNAT
 
-The `dns-local` NDM hook installs DNAT rules to force all DNS traffic through the local dnsmasq:
+The `dns-local` NDM hook installs DNAT rules to force all DNS traffic through the local forwarder:
 
 ```
 iptables -t nat -A PREROUTING -i br0 -p udp --dport 53 -j DNAT --to 127.0.0.1
 iptables -t nat -A PREROUTING -i br0 -p tcp --dport 53 -j DNAT --to 127.0.0.1
 ```
 
-This ensures clients can't bypass the ipset mechanism by using external DNS servers (like 8.8.8.8). All DNS queries on the LAN go through dnsmasq, which populates the ipset.
+This ensures clients can't bypass the ipset mechanism by using external DNS servers (like 8.8.8.8). All DNS queries on the LAN go through the forwarder, which matches domains and populates the ipset via the tracker.
 
 These rules are cleaned up by `TeardownRules` during uninstall.

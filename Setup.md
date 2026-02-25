@@ -8,7 +8,7 @@ netshunt setup
 
 ### Step 1: Check Dependencies
 
-Verifies that all required packages are installed (`ipset`, `iptables`, `ip-full`, `dnsmasq-full`, `dnscrypt-proxy2`). If anything is missing, it offers to install via `opkg install`.
+Verifies that all required packages are installed (`ipset`, `iptables`, `ip-full`, `dnscrypt-proxy2`). If anything is missing, it offers to install via `opkg install`.
 
 ### Step 2: Check TPROXY Support
 
@@ -16,13 +16,13 @@ Tests whether iptables supports the TPROXY target (needed for UDP proxying). If 
 
 ### Step 3: Enable DNS Override
 
-Keenetic routers manage DNS on port 53 by default. netshunt needs to delegate DNS to Entware's dnsmasq instead. The wizard enables `dns-override` via the Keenetic RCI API.
+Keenetic routers manage DNS on port 53 by default. netshunt needs to take over port 53 for its built-in DNS forwarder. The wizard enables `dns-override` via the Keenetic RCI API.
 
-> If the RCI API is unreachable (non-Keenetic system), you'll need to ensure dnsmasq can listen on port 53 manually.
+> If the RCI API is unreachable (non-Keenetic system), you'll need to ensure the netshunt forwarder can listen on port 53 manually.
 
 ### Step 4: Create Directories
 
-Creates `/opt/etc/netshunt/` and `/opt/etc/dnsmasq.d/`.
+Creates `/opt/etc/netshunt/`.
 
 ### Step 5: Configure Proxy Port
 
@@ -54,8 +54,6 @@ Writes `config.yaml` to `/opt/etc/netshunt/config.yaml`.
 ### Step 8: Start DNS Services
 
 - Starts **dnscrypt-proxy** (encrypted DNS upstream, port 9153)
-- Generates **dnsmasq.conf** with the correct upstream and ipset integration
-- Starts **dnsmasq** (DNS server, port 53)
 
 ### Step 9: Install Hooks
 
@@ -65,7 +63,7 @@ Writes `config.yaml` to `/opt/etc/netshunt/config.yaml`.
 ### Step 10: Start Daemon
 
 - Creates a default shunt with `ifconfig.me` as a test entry
-- Starts the netshunt daemon (performs initial reconciliation + starts web UI)
+- Starts the netshunt daemon (starts DNS forwarder, performs initial reconciliation, starts web UI)
 - Waits for the daemon to report ready via `/ready` endpoint
 
 ### Step 11: Health Check
@@ -74,13 +72,12 @@ Runs a full diagnostic to verify everything is working:
 
 ```
 Health check:
-  ✓ dnsmasq: running
   ✓ dnscrypt-proxy: running
   ✓ netshunt: running
+  ✓ dns forwarder: responding on :53
   ✓ routing: redirect (port 1080) — active
   ✓ ipset: 2 entries
   ✓ iptables: NSHUNT chain in nat table
-  ✓ dnsmasq config: 1 domains
   ✓ shunts: 1 enabled, 1 entries
 
 Domain probe: ifconfig.me
@@ -98,7 +95,6 @@ Verify your setup:
 
 Next steps:
   Web UI: http://192.168.1.1:8080
-  CLI:    netshunt add <domain>
 ```
 
 ## Re-running Setup

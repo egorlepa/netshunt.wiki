@@ -6,7 +6,7 @@ Run a full pipeline check:
 netshunt test
 ```
 
-This verifies services, routing, ipset, iptables, dnsmasq config, and shunts, then probes a domain to test the full pipeline.
+This verifies services, DNS forwarder, routing, ipset, iptables, and shunts, then probes a domain to test the full pipeline.
 
 For detailed system state:
 
@@ -23,19 +23,20 @@ netshunt debug
 **Checklist**:
 
 1. **Is the domain in an enabled shunt?**
+   Check the Shunts page in the web UI, or export shunts via the API:
    ```sh
-   netshunt list | grep example.com
+   curl -s http://localhost:8765/shunts/export | grep example.com
    ```
 
-2. **Is the dnsmasq config generated?**
-   ```sh
-   netshunt debug
-   # Check "dnsmasq ipset config" section for ipset=/example.com/bypass
-   ```
-
-3. **Does DNS resolve through dnsmasq?**
+2. **Does DNS resolve through the forwarder?**
    ```sh
    netshunt dns test example.com
+   ```
+
+3. **Is the domain matched by the forwarder?**
+   ```sh
+   netshunt debug
+   # Check "Matcher" section for rule counts (suffix, exact, keyword, regexp)
    ```
 
 4. **Is the IP in the ipset?**
@@ -43,7 +44,7 @@ netshunt debug
    netshunt debug
    # Check "IPSet" section for the resolved IP
    ```
-   If the IP is missing, try accessing the domain first (dnsmasq adds IPs on DNS query).
+   If the IP is missing, try accessing the domain first (the forwarder adds IPs to ipset on DNS query).
 
 5. **Are iptables rules present?**
    ```sh
@@ -54,7 +55,7 @@ netshunt debug
 6. **Is the proxy running?**
    ```sh
    netshunt test
-   # Check "routing: redirect (port 1080) — active/inactive"
+   # Check "proxy: listening on 127.0.0.1:1080"
    ```
 
 ### UDP not working
@@ -70,11 +71,11 @@ netshunt debug
 
 **Symptoms**: `netshunt dns test` fails or returns no results.
 
-1. **Is dnsmasq running?**
+1. **Is the netshunt daemon running?**
    ```sh
-   /opt/etc/init.d/S56dnsmasq status
+   /opt/etc/init.d/S96netshunt status
    ```
-   If stopped: `/opt/etc/init.d/S56dnsmasq start`
+   The DNS forwarder runs as part of the daemon. If stopped: `/opt/etc/init.d/S96netshunt start`
 
 2. **Is dns-override enabled?** (Keenetic only)
    ```sh
@@ -88,12 +89,16 @@ netshunt debug
    ```
    If stopped: `/opt/etc/init.d/S09dnscrypt-proxy2 start`
 
-4. **Check dnsmasq.conf** for correct upstream:
-   The `server=` line should point to `127.0.0.1#9153` (dnscrypt-proxy port).
+4. **Check the forwarder's upstream** in config:
+   ```sh
+   netshunt debug
+   # Check "Config" section for "dnscrypt.port"
+   ```
+   The forwarder forwards to `127.0.0.1:<dnscrypt-port>` (default 9153).
 
 ### Web UI not accessible
 
-**Symptoms**: can't reach `http://<router-ip>:8080`.
+**Symptoms**: can't reach `http://<router-ip>:8765`.
 
 1. **Is the daemon running?**
    ```sh
@@ -105,9 +110,9 @@ netshunt debug
    netshunt debug
    # Check "Config" section for "Web listen"
    ```
-   The default `:8080` listens on all interfaces. If set to `127.0.0.1:8080`, it's only accessible from the router itself.
+   The default `:8765` listens on all interfaces. If set to `127.0.0.1:8765`, it's only accessible from the router itself.
 
-3. **Check for port conflicts** — another service might be using port 8080.
+3. **Check for port conflicts** — another service might be using port 8765.
 
 ### Changes not taking effect
 
@@ -115,7 +120,7 @@ netshunt debug
 
 - If daemon is running, changes apply automatically. Check the daemon logs for errors.
 - If daemon is not running, start it: `/opt/etc/init.d/S96netshunt start`
-- Force a manual reconcile: `netshunt reconcile`
+- Force a manual reconcile via the web UI or API: `curl -X POST http://localhost:8765/actions/reconcile`
 
 ### Rules lost after reboot
 
@@ -125,15 +130,11 @@ netshunt debug
 - Verify NDM hooks are installed: `ls -la /opt/etc/ndm/*/`
 - Reinstall hooks: `netshunt install-hooks`
 
-### "daemon is not running" warning
+### Daemon not running
 
-The CLI shows this when adding/removing entries without the daemon:
+If the daemon is not running, the DNS forwarder, web UI, and automatic reconciliation are all inactive. Changes saved to the shunts file via other means won't take effect until the daemon starts.
 
-```
-Note: daemon is not running — start it to reconcile changes.
-```
-
-Changes are saved to the shunts file but not applied. Start the daemon to activate:
+Start the daemon:
 
 ```sh
 /opt/etc/init.d/S96netshunt start
