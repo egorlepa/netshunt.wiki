@@ -64,12 +64,12 @@ Domain IPs are **not** resolved by the reconciler. Instead, the DNS forwarder ha
 1. The reconciler updates the forwarder's **matcher** with the current domain rules
 2. When a LAN client queries a domain, the forwarder checks the matcher
 3. If the domain matches, the forwarder passes resolved A record IPs to the **tracker**
-4. The tracker adds IPs to the kernel ipset and tracks their TTL-based expiry
+4. The tracker adds IPs to the kernel ipset and keeps them until the domain is removed or the daemon restarts
 
 This approach is:
 
 - **Correct**: IPs are in the ipset before any connection to them is attempted
-- **Precise**: IPs are removed when their DNS TTL expires (minimum 60s) or when the domain is removed from shunts
+- **Stable**: DNS TTLs are intentionally ignored — IPs persist as long as the domain is in a shunt, preventing mid-session routing interruptions when TTLs expire
 - **Complete**: handles DNS round-robin, CDN IP changes, and multiple domains sharing IPs
 
 Direct IP and CIDR entries bypass DNS entirely and are added to ipset by `populateIPSet()`.
