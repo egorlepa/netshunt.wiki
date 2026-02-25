@@ -127,7 +127,7 @@ Additional excluded networks can be configured in `config.yaml`.
 
 ## DNS DNAT
 
-The `dns-local` NDM hook installs DNAT rules to force all DNS traffic through the local forwarder:
+`SetupRules` installs DNAT rules to force all DNS traffic through the local forwarder:
 
 ```
 iptables -t nat -A PREROUTING -i br0 -p udp --dport 53 -j DNAT --to 127.0.0.1
