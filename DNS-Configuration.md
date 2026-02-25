@@ -110,11 +110,11 @@ This queries the forwarder directly on localhost and shows the resolved IPs.
 
 ## DNS DNAT
 
-The NDM `dns-local` hook installs iptables DNAT rules to ensure all DNS traffic from the LAN goes through the local forwarder, even if a client uses a hardcoded DNS server:
+`SetupRules` installs iptables DNAT rules to ensure all DNS traffic from the LAN goes through the local forwarder, even if a client uses a hardcoded DNS server:
 
 ```
 iptables -t nat -A PREROUTING -i br0 -p udp --dport 53 -j DNAT --to 127.0.0.1
 iptables -t nat -A PREROUTING -i br0 -p tcp --dport 53 -j DNAT --to 127.0.0.1
 ```
 
-These rules are managed automatically by the NDM hooks.
+These rules are set up and torn down together with the rest of the iptables rules (NSHUNT chain) during reconciliation and via the `100-proxy-redirect` NDM hook.
