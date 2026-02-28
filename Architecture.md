@@ -25,105 +25,85 @@ graph TD
 
 ### Control Layer
 
-- **CLI** (`internal/cli/`) — cobra-based command interface. Commands either delegate to the daemon API (when running) or operate directly on files.
-- **Web Server** (`internal/web/`) — HTMX-based HTTP server. Serves pages and handles mutations. Triggers reconciliation after shunt changes.
-- **Daemon** (`internal/daemon/`) — long-running process that orchestrates everything. Writes PID file, handles signals, runs the web server, and performs initial reconciliation.
+- **CLI** — cobra-based command interface for setup, diagnostics, and hooks.
+- **Web Server** — HTMX-based HTTP server. Serves pages and handles mutations. Triggers reconciliation after shunt changes.
+- **Daemon** — long-running process that orchestrates everything. Writes PID file, handles signals, runs the web server, and performs initial reconciliation.
 
 ### State Layer
 
-- **Config** (`internal/config/`) — YAML-based configuration at `/opt/etc/netshunt/config.yaml`. Defines routing port, DNS settings, network interface, excluded networks.
-- **Shunt Store** (`internal/shunt/`) — YAML-based persistent storage for shunts and entries. Thread-safe with mutex protection. Normalizes and deduplicates entries.
-- **Reconciler** (`internal/daemon/reconciler.go`) — the core state machine. Reads desired state from config/shunts and applies it to the system (forwarder matcher, ipset, iptables). See [Reconciler](Reconciler).
+- **Config** — YAML-based configuration at `/opt/etc/netshunt/config.yaml`. Defines routing port, DNS settings, network interface, excluded networks.
+- **Shunt Store** — YAML-based persistent storage for shunts and entries. Thread-safe with mutex protection. Normalizes and deduplicates entries.
+- **Reconciler** — the core state machine. Reads desired state from config/shunts and applies it to the system (forwarder matcher, ipset, iptables). See [Reconciler](#reconciler) below.
 
 ### System Layer
 
-- **DNS** (`internal/dns/`) — built-in DNS forwarder with domain matcher and IP tracker. Intercepts DNS responses, matches domains against shunt rules, and manages ipset entries via the tracker. Also provides a DNS resolver for health checks and dnscrypt-proxy integration.
-  - **Forwarder** (`forwarder.go`) — DNS proxy that listens on UDP and TCP, forwards to dnscrypt-proxy, and processes matched responses. Tracks A record IPs; when IPv6 is enabled, also tracks AAAA records. When IPv6 is disabled (default), AAAA records are stripped from matched responses.
-  - **Matcher** (`matcher.go`) — thread-safe domain matcher supporting 4 rule types: suffix, exact, keyword, and regexp. Updated atomically by the reconciler.
-  - **Tracker** (`tracker.go`) — bidirectional domain-to-IP mapping with reference counting. Routes IPs to the ipset table (IPv6 IPs go to a separate ipset when enabled). IPs persist until the domain is removed or the daemon restarts.
-- **Netfilter** (`internal/netfilter/`) — wraps `ipset`, `iptables`, and `ip6tables` commands. Supports dual-stack ipset tables (hash:net family inet/inet6) when IPv6 is enabled.
-- **Routing** (`internal/routing/`) — implements the redirect mode (NAT REDIRECT for TCP, TPROXY for UDP). IPv6 ip6tables rules are only set up when IPv6 is enabled. See [Traffic Flow](Traffic-Flow).
-- **Service** (`internal/service/`) — manages system services (start/stop/restart dnscrypt-proxy, daemon).
+- **DNS** — built-in DNS forwarder with domain matcher and IP tracker. Intercepts DNS responses, matches domains against shunt rules, and manages ipset entries via the tracker.
+- **Netfilter** — wraps `ipset`, `iptables`, and `ip6tables` commands. Supports dual-stack ipset tables when IPv6 is enabled.
+- **Routing** — implements the redirect mode (NAT REDIRECT for TCP, TPROXY for UDP). IPv6 ip6tables rules are only set up when IPv6 is enabled.
+- **Service** — manages system services (start/stop/restart dnscrypt-proxy, daemon).
 
 ### Platform Layer
 
-- **Deploy** (`internal/deploy/`) — dependency checking, NDM hook installation, init script installation.
-- **Platform** (`internal/platform/`) — path constants, command execution helpers, structured logging.
-- **Router** (`internal/router/`) — Keenetic RCI API client for interface detection and DNS override management.
-- **Health Check** (`internal/healthcheck/`) — end-to-end pipeline verification. Checks services, DNS forwarder, ipset, iptables, shunts, and domain probing.
+- **Deploy** — dependency checking, NDM hook installation, init script installation.
+- **Platform** — path constants, command execution helpers, structured logging.
+- **Router** — Keenetic RCI API client for interface detection and DNS override management.
+- **Health Check** — end-to-end pipeline verification. Checks services, DNS forwarder, ipset, iptables, shunts, and domain probing.
 
-## Project Structure
+## Traffic Flow
 
+```mermaid
+sequenceDiagram
+    participant Client as LAN Client
+    participant DNS as netshunt forwarder :53
+    participant Crypt as dnscrypt-proxy :9153
+    participant IPSet as ipset bypass
+    participant IPT as iptables
+    participant Proxy as Transparent Proxy :1080
+    participant VPN as VPN / Tunnel
+
+    Note over Client,Crypt: DNS Resolution Phase
+    Client->>DNS: DNS query: example.com?
+    DNS->>Crypt: forward (encrypted upstream)
+    Crypt-->>DNS: A: 93.184.216.34
+    DNS->>DNS: matcher: domain matches?
+    DNS->>IPSet: tracker: add to bypass
+    DNS-->>Client: 93.184.216.34
+
+    Note over Client,VPN: Connection Phase
+    Client->>IPT: TCP SYN to matched IP
+    IPT->>IPSet: match-set bypass dst?
+    IPSet-->>IPT: match!
+    IPT->>Proxy: REDIRECT :1080
+    Proxy->>VPN: forward through tunnel
+    VPN-->>Client: response
 ```
-cmd/netshunt/main.go              Entry point, version injection
-internal/
-  cli/                            CLI commands (cobra)
-    root.go                       Command registration
-    cmd_setup.go                  Setup wizard
-    cmd_daemon.go                 Daemon runner
-    cmd_healthcheck.go            Health checks
-    cmd_debug.go, cmd_dns.go      Diagnostics
-    cmd_hook.go                   NDM hook handler
-    cmd_install.go                Hook installation
-    cmd_uninstall.go              Uninstall
-  config/
-    config.go                     Load/save YAML config
-    types.go                      Config struct definitions + defaults
-  daemon/
-    daemon.go                     Daemon lifecycle (PID, signals, web server)
-    reconciler.go                 State reconciliation engine
-  shunt/
-    shunt.go                      Entry/Shunt types, normalization
-    store.go                      File-backed YAML persistence
-  routing/
-    mode.go                       Mode interface
-    redirect.go                   NAT REDIRECT + TPROXY implementation
-  netfilter/
-    ipset.go                      ipset table management
-    iptables.go                   iptables rule management
-  dns/
-    forwarder.go                  Built-in DNS proxy (UDP + TCP)
-    matcher.go                    Domain matching (suffix, exact, keyword, regexp)
-    tracker.go                    Domain-to-IP tracking with reference counting
-    resolver.go                   DNS query client (miekg/dns)
-  web/
-    server.go                     HTTP server, route registration
-    handler_shunts.go             Shunt/entry CRUD handlers
-    handler_config.go             Settings handlers
-    handler_status.go             Dashboard/status handlers
-    handler_diagnostics.go        Diagnostics/probe handlers
-    handler_geosite.go            Geosite browser/import handlers
-    static/                       CSS, JS (HTMX)
-    templates/                    Templ-generated HTML templates
-  deploy/
-    deploy.go                     Dependency checks, config generation, hooks
-  healthcheck/
-    healthcheck.go                Pipeline verification
-  platform/
-    paths.go                      File path constants
-    exec.go                       Command execution helpers
-    logger.go                     Structured logging (slog)
-    logbuffer.go                  In-memory ring buffer (last 500 log lines)
-  service/
-    manager.go                    Service control (start/stop/restart)
-  router/
-    keenetic.go                   Keenetic RCI API client
-scripts/
-  ndm/                            NDM hook scripts (packaged in IPK)
-  init.d/                         Init script template
-packaging/
-  ipk/                            IPK package metadata and lifecycle scripts
-magefile.go                       Mage build system
-```
+
+Traffic routing happens in two phases. First, the DNS forwarder intercepts queries, forwards them to dnscrypt-proxy for encrypted resolution, and checks the response against the matcher. If the domain matches a shunt entry, the resolved IPs are added to the kernel ipset table. Second, when the client connects to a matched IP, iptables catches the packet in PREROUTING and redirects it to the local transparent proxy.
+
+TCP uses NAT REDIRECT; UDP uses TPROXY (requires `xt_TPROXY` kernel module). Private network ranges are excluded before the ipset match so local traffic is never redirected. When IPv6 is enabled, parallel ip6tables rules and a separate ipset table handle IPv6 traffic.
+
+Direct IP and CIDR entries bypass DNS entirely — the reconciler adds them to ipset directly.
+
+## Reconciler
+
+The reconciler is netshunt's state synchronization engine. It reads the desired state from configuration and shunts, then applies it to the system (forwarder matcher, ipset, iptables).
+
+**Full reconciliation** runs on daemon startup, via the web UI, or when NDM hooks fire on network events. It rebuilds everything from scratch: updates the forwarder matcher, flushes and repopulates ipset, tears down and re-creates iptables rules. This teardown-and-rebuild approach is simpler and more reliable than incremental patching — it handles port changes, interface changes, and stale rules from crashes.
+
+**Mutation apply** is a lightweight update triggered automatically after shunt changes (add/remove entries, enable/disable shunts). It updates the matcher and ipset but skips iptables since redirect rules don't depend on entry content.
+
+Domain-resolved IPs repopulate naturally after a full reconcile as DNS queries flow through the forwarder. This is by design: a TCP connection cannot precede its DNS lookup, so the IP will be in the ipset before the connection is attempted.
+
+The reconciler makes netshunt self-healing — after crashes, reboots, or manual interference, it can always reconstruct the correct state from the config and shunts files on disk.
 
 ## Key Design Decisions
 
-1. **Built-in forwarder for real-time IP tracking** — instead of relying on an external DNS server, netshunt includes a Go DNS forwarder (using miekg/dns) that intercepts responses at query time. The matcher checks domains against 4 rule types (suffix, exact, keyword, regexp), and the tracker adds resolved IPs to the ipset with reference counting. When IPv6 is enabled, AAAA records are also tracked in a separate ipset; when disabled (default), AAAA records are stripped to prevent bypass. IPs persist until the domain is removed from shunts or the daemon restarts, ensuring long-lived connections are never disrupted mid-session by TTL expiry.
+1. **Built-in forwarder for real-time IP tracking** — instead of relying on an external DNS server, netshunt includes a Go DNS forwarder that intercepts responses at query time. The matcher checks domains against 4 rule types (suffix, exact, keyword, regexp), and the tracker adds resolved IPs to the ipset with reference counting. IPs persist until the domain is removed from shunts or the daemon restarts, ensuring long-lived connections are never disrupted by TTL expiry.
 
-2. **Kernel-level filtering** — ipset and iptables operate at the kernel level, so matching happens before packets reach userspace. This is more efficient than application-layer proxies that inspect every packet. When IPv6 is enabled, dual-stack support uses separate ipset tables (`bypass` for IPv4, `bypass6` for IPv6) with mirrored ip6tables rule chains.
+2. **Kernel-level filtering** — ipset and iptables operate at the kernel level, so matching happens before packets reach userspace. This is more efficient than application-layer proxies that inspect every packet.
 
 3. **Separation of proxy and routing** — netshunt doesn't manage the proxy. It only manages the "routing" part (which traffic goes to the proxy). This keeps the tool focused and compatible with any transparent proxy.
 
 4. **Reconciler pattern** — instead of maintaining state incrementally (which is error-prone), the reconciler can always rebuild the full desired state from config + shunts. This makes the system self-healing after crashes, reboots, or manual interference.
 
-5. **Web UI / API as the only mutation interface** — all shunt mutations (create, delete, add/remove entries, enable/disable) go through the HTTP API. The CLI provides only read-only and operational commands (setup, daemon, diagnostics, hooks, uninstall). This keeps the mutation surface small and ensures reconciliation always runs after changes.
+5. **Web UI / API as the only mutation interface** — all shunt mutations go through the HTTP API. The CLI provides only read-only and operational commands. This keeps the mutation surface small and ensures reconciliation always runs after changes.

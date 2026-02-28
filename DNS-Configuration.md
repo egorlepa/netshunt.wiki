@@ -19,18 +19,11 @@ flowchart LR
 
 This is the core mechanism: traffic can only be redirected to the proxy if the destination IP is in the ipset. For domain entries, the forwarder handles this transparently at DNS query time.
 
+All DNS traffic from the LAN is force-redirected to the local forwarder via DNAT rules, even if a client uses a hardcoded DNS server. This prevents clients from bypassing the ipset mechanism.
+
 ## DNS Override (Keenetic)
 
-By default, Keenetic routers handle DNS on port 53 themselves. For netshunt to work, DNS must be delegated to the netshunt forwarder instead. This is done via `dns-override`:
-
-```sh
-# The setup wizard does this automatically.
-# To do it manually via Keenetic RCI API:
-curl -s http://localhost:79/rci/ -d '{"opkg": {"dns-override": true}}'
-curl -s http://localhost:79/rci/ -d '{"system": {"configuration": {"save": true}}}'
-```
-
-DNS override is managed by the setup wizard and uninstaller. You don't typically need to touch it manually.
+Keenetic routers handle DNS on port 53 by default. The setup wizard enables `dns-override` to delegate DNS to the netshunt forwarder. This is managed automatically by setup and uninstall.
 
 ## Forwarder Configuration
 
@@ -85,48 +78,3 @@ IPv6 routing is **optional and disabled by default** (`ipv6: false`). Enable it 
 [dnscrypt-proxy2](https://github.com/DNSCrypt/dnscrypt-proxy) provides encrypted DNS resolution. It is configured separately via its own config file at `/opt/etc/dnscrypt-proxy.toml`.
 
 The forwarder forwards queries to `127.0.0.1:9153` (the default dnscrypt-proxy port). If you change the dnscrypt-proxy port, update `dnscrypt.port` in netshunt's [configuration](Configuration).
-
-### Check dnscrypt-proxy status
-
-```sh
-netshunt dns crypt-status
-```
-
-```
-dnscrypt-proxy:
-  Installed: true
-  Running:   true
-```
-
-## Test DNS Resolution
-
-Verify that DNS flows through the pipeline:
-
-```sh
-netshunt dns test example.com
-```
-
-```
-Resolving example.com via 127.0.0.1 (forwarder)...
-  93.184.216.34
-```
-
-This queries the forwarder directly on localhost and shows the resolved IPs.
-
-## DNS DNAT
-
-`SetupRules` installs DNAT rules to ensure all DNS traffic from the LAN goes through the local forwarder, even if a client uses a hardcoded DNS server:
-
-```
-iptables -t nat -A PREROUTING -i br0 -p udp --dport 53 -j DNAT --to 127.0.0.1
-iptables -t nat -A PREROUTING -i br0 -p tcp --dport 53 -j DNAT --to 127.0.0.1
-```
-
-When IPv6 is enabled, matching ip6tables DNAT rules are also installed:
-
-```sh
-ip6tables -t nat -A PREROUTING -i br0 -p udp --dport 53 -j DNAT --to [::1]
-ip6tables -t nat -A PREROUTING -i br0 -p tcp --dport 53 -j DNAT --to [::1]
-```
-
-These rules are set up and torn down together with the rest of the iptables rules during reconciliation and via the `100-proxy-redirect` NDM hook.

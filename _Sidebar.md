@@ -20,9 +20,7 @@
 - [NDM Hooks](NDM-Hooks)
 
 **Architecture**
-- [Overview](Architecture)
-- [Traffic Flow](Traffic-Flow)
-- [Reconciler](Reconciler)
+- [Architecture](Architecture)
 
 **Troubleshooting**
 - [Common Issues](Troubleshooting)

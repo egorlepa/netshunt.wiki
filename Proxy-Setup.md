@@ -88,45 +88,14 @@ Configure a tproxy inbound listening on the configured port. Refer to the [Hyste
 
 **UDP (TPROXY)**: Requires:
 - iptables with `xt_TPROXY` module (the setup wizard checks this)
-- Policy routing: `ip rule add fwmark 0x1 table 100` + `ip route replace local 0/0 dev lo table 100`
 - Your proxy must support TPROXY
 
 If TPROXY is not available, netshunt still works — only TCP traffic will be proxied. This covers most use cases (HTTP/HTTPS).
 
 ## Verifying the Proxy
 
-After setting up both the proxy and netshunt, run the full pipeline check:
-
-```sh
-netshunt test
-```
-
-This verifies both that the proxy is listening and that traffic actually flows through it:
-
-```
-  ✓ proxy: listening on 127.0.0.1:1080
-  ✓ connectivity: HTTP 204
-  ...
-  Domain probe: ifconfig.me
-    ✓ 34.117.59.81 in ipset
-```
-
-- **proxy** — checks that something is listening on the configured port
-- **connectivity** — makes an outbound HTTP request through the tunnel to verify end-to-end reachability
-
-As a final sanity check, open `https://ifconfig.me` in a browser on a LAN device. You should see the proxy's exit IP, not your real IP.
+After setting up both the proxy and netshunt, run `netshunt test` to verify the proxy is listening and traffic flows through it. As a final sanity check, open `https://ifconfig.me` in a browser on a LAN device — you should see the proxy's exit IP, not your real IP.
 
 ## Changing the Port
 
-If your proxy uses a different port:
-
-```sh
-# Via config file
-# Edit /opt/etc/netshunt/config.yaml:
-# routing:
-#   local_port: 9090
-
-# Or via the web UI Settings page
-```
-
-After changing the port, the daemon will reconcile automatically (teardown old rules, set up new ones with the updated port).
+Update the routing port in the web UI Settings page or edit `routing.local_port` in `/opt/etc/netshunt/config.yaml`. The daemon will reconcile automatically.

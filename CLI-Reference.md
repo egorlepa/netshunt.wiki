@@ -1,12 +1,3 @@
-## Global Usage
-
-```
-netshunt — selective traffic routing through proxy/VPN
-
-Usage:
-  netshunt [command]
-```
-
 ## Commands
 
 ### `setup`
@@ -27,10 +18,7 @@ Run the daemon that serves the web UI and reconciles routing state.
 netshunt daemon
 ```
 
-The daemon:
-- Performs an initial full reconciliation
-- Starts the web UI on the configured listen address
-- Handles graceful shutdown on SIGINT/SIGTERM
+The daemon performs an initial full reconciliation, starts the web UI on the configured listen address, and handles graceful shutdown on SIGINT/SIGTERM.
 
 Normally started via the init.d script, not run directly.
 
@@ -40,7 +28,7 @@ Normally started via the init.d script, not run directly.
 
 Run end-to-end health checks on the split tunnel pipeline.
 
-```
+```sh
 netshunt test [flags]
 ```
 
@@ -48,30 +36,17 @@ netshunt test [flags]
 |---|---|---|
 | `--domain` | `-d` | Domain to probe (default: `ifconfig.me`) |
 
-```sh
-netshunt test
-netshunt test -d google.com
-```
-
-Checks services, routing, ipset, iptables, and shunts. Then probes a domain to verify the full DNS → ipset pipeline.
-
-Exits with code 1 if any check fails.
+Checks services, routing, ipset, iptables, and shunts. Then probes a domain to verify the full DNS → ipset pipeline. Exits with code 1 if any check fails.
 
 ---
 
 ### `debug`
 
-Dump diagnostic information for troubleshooting.
+Dump diagnostic information for troubleshooting — service status, ipset table contents, iptables NAT rules, and current configuration values.
 
 ```sh
 netshunt debug
 ```
-
-Shows:
-- Service status (dnscrypt-proxy, daemon: installed/running)
-- IPSet table contents
-- IPTables NAT rules
-- Current configuration values
 
 ---
 
@@ -81,22 +56,10 @@ DNS diagnostics.
 
 #### `dns test`
 
-Test DNS resolution via local forwarder.
-
-```
-netshunt dns test [domain]
-```
-
-Default domain: `example.com`.
+Test DNS resolution via local forwarder. Default domain: `example.com`.
 
 ```sh
-netshunt dns test
-netshunt dns test google.com
-```
-
-```
-Resolving google.com via 127.0.0.1 (forwarder)...
-  142.250.80.46
+netshunt dns test [domain]
 ```
 
 #### `dns crypt-status`
@@ -105,12 +68,6 @@ Show dnscrypt-proxy installation and running status.
 
 ```sh
 netshunt dns crypt-status
-```
-
-```
-dnscrypt-proxy:
-  Installed: true
-  Running:   true
 ```
 
 ---

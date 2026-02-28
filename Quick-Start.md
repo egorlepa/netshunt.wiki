@@ -6,27 +6,7 @@ Open the [Web UI](Web-UI) at `http://<router-ip>:8765` and navigate to the Shunt
 
 ## Verify Routing
 
-Check that the domain resolves through the pipeline:
-
-```sh
-netshunt test
-```
-
-Expected output:
-
-```
-  ✓ dns forwarder: responding on :53
-  ✓ dnscrypt-proxy: running
-  ✓ netshunt: running
-  ✓ proxy: listening on 127.0.0.1:1080
-  ✓ connectivity: HTTP 204
-  ✓ ipset: 3 entries
-  ✓ iptables: NSHUNT chain in nat table
-  ✓ shunts: 1 enabled, 3 entries
-
-  Domain probe: ifconfig.me
-    ✓ 34.117.59.81 in ipset
-```
+Run `netshunt test` to verify the full pipeline (services, DNS, ipset, iptables, proxy).
 
 Open `https://ifconfig.me` in your browser — you should see your proxy/VPN IP, not your real IP.
 
