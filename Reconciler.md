@@ -13,11 +13,11 @@ The reconciler is netshunt's state synchronization engine. It reads the desired 
 ```mermaid
 flowchart TD
     A[1. Load enabled entries from all shunts] --> B[2. Update forwarder matcher with domain entries]
-    B --> C[3. Ensure ipset table exists]
-    C --> D[4. Flush ipset + tracker state]
-    D --> E[5. Populate ipset with IP/CIDR entries]
+    B --> C[3. Ensure ipset tables exist - bypass, bypass6 if IPv6 on]
+    C --> D[4. Flush ipsets + tracker state]
+    D --> E[5. Populate ipsets with IP/CIDR entries]
     E --> F[6a. Teardown old iptables rules]
-    F --> G[6b. Setup new iptables rules]
+    F --> G[6b. Setup new iptables rules + ip6tables if IPv6 on]
     G --> H([Reconcile complete])
 ```
 
@@ -42,8 +42,8 @@ Instead of checking if rules exist and patching them, the reconciler tears down 
 |---|---|---|
 | Forwarder matcher | Update | Update |
 | Tracker | Flush all state | Diff: remove stale domains |
-| ipset | Flush + repopulate IP/CIDRs | Ensure + populate IP/CIDRs |
-| iptables rules | Teardown + setup | **No** (unchanged) |
+| ipset (bypass; bypass6 if IPv6 on) | Flush + repopulate IP/CIDRs | Ensure + populate IP/CIDRs |
+| iptables rules (+ ip6tables if IPv6 on) | Teardown + setup | **No** (unchanged) |
 
 Mutation apply skips iptables because shunt changes don't affect the redirect rules — those depend on the proxy port and interface, not the entries.
 
@@ -63,8 +63,8 @@ Domain IPs are **not** resolved by the reconciler. Instead, the DNS forwarder ha
 
 1. The reconciler updates the forwarder's **matcher** with the current domain rules
 2. When a LAN client queries a domain, the forwarder checks the matcher
-3. If the domain matches, the forwarder passes resolved A record IPs to the **tracker**
-4. The tracker adds IPs to the kernel ipset and keeps them until the domain is removed or the daemon restarts
+3. If the domain matches, the forwarder passes resolved A record IPs to the **tracker** (and AAAA record IPs when IPv6 is enabled; AAAA records are stripped when IPv6 is disabled)
+4. The tracker adds IPs to the kernel ipset (`bypass`; IPv6 IPs go to `bypass6` when enabled). IPs persist until the domain is removed or the daemon restarts
 
 This approach is:
 
@@ -83,7 +83,9 @@ Direct IP and CIDR entries bypass DNS entirely and are added to ipset by `popula
 | Domain (`keyword:tube`) | Keyword rule added | -- (forwarder handles via tracker) |
 | Domain (`regexp:^.+\.google\.`) | Regexp rule added | -- (forwarder handles via tracker) |
 | IP (`1.2.3.4`) | -- | `ipset add bypass 1.2.3.4` |
+| IP (`2001:db8::1`) | -- | `ipset add bypass6 2001:db8::1` (IPv6 only) |
 | CIDR (`10.0.0.0/24`) | -- | `ipset add bypass 10.0.0.0/24` |
+| CIDR (`2001:db8::/32`) | -- | `ipset add bypass6 2001:db8::/32` (IPv6 only) |
 
 ## Self-Healing
 
@@ -99,7 +101,7 @@ The system doesn't rely on state being preserved in memory — it can always rec
 
 The reconciler implementation is in `internal/daemon/reconciler.go`:
 
-- `Reconciler` struct — holds references to config, shunts, ipset, forwarder, and routing mode
+- `Reconciler` struct — holds references to config, shunts, ipsets (v4; v6 when enabled), forwarder, and routing mode
 - `Reconcile()` — full 6-step reconciliation
 - `ApplyMutation()` — lightweight post-mutation update with domain removal diffing
-- `populateIPSet()` — adds direct IP/CIDR entries to the ipset table
+- `populateIPSet()` — classifies IP/CIDR entries by family and adds to the correct ipset table (IPv6 entries skipped when IPv6 is disabled)

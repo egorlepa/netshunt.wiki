@@ -7,7 +7,7 @@ Hooks are installed to `/opt/etc/ndm/` subdirectories:
 | Directory | Hook Script | Event |
 |---|---|---|
 | `fs.d/` | `100-ipset` | Filesystem ready (Entware mounted) |
-| `netfilter.d/` | `100-proxy-redirect` | iptables rules rebuilt by the system |
+| `netfilter.d/` | `100-proxy-redirect` | iptables or ip6tables rules rebuilt by the system |
 | `ifstatechanged.d/` | `100-ifstate` | Network interface state changed |
 | `wan.d/` | `internet-up` | WAN connection established |
 
@@ -15,7 +15,7 @@ Hooks are installed to `/opt/etc/ndm/` subdirectories:
 
 ### `fs.d/100-ipset` — Filesystem Ready
 
-Triggered when Entware's filesystem is mounted. Ensures the ipset table exists so that subsequent iptables rules can reference it.
+Triggered when Entware's filesystem is mounted. Ensures both ipset tables (`bypass` and `bypass6`) exist so that subsequent iptables/ip6tables rules can reference them.
 
 ```sh
 netshunt hook fs start
@@ -23,10 +23,11 @@ netshunt hook fs start
 
 ### `netfilter.d/100-proxy-redirect` — Netfilter Rebuild
 
-Triggered when Keenetic rebuilds its iptables rules (after boot, firmware update, or configuration change). Re-installs the NSHUNT chains, redirect/TPROXY rules, and DNS DNAT rules.
+Triggered when Keenetic rebuilds its iptables or ip6tables rules (after boot, firmware update, or configuration change). Re-installs the NSHUNT/NSHUNT6 chains, redirect/TPROXY rules, and DNS DNAT rules for both IPv4 and IPv6.
 
 ```sh
 netshunt hook netfilter iptables nat
+netshunt hook netfilter ip6tables nat
 ```
 
 ### `ifstatechanged.d/100-ifstate` — Interface State Changed

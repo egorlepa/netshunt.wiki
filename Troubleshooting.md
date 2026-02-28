@@ -58,6 +58,48 @@ netshunt debug
    # Check "proxy: listening on 127.0.0.1:1080"
    ```
 
+### IPv6 not routing through proxy
+
+**Symptoms**: IPv4 traffic routes correctly through the proxy, but IPv6 traffic bypasses it.
+
+> **Prerequisite**: IPv6 routing must be enabled (`ipv6: true` in [config.yaml](Configuration) or via the Settings page toggle). When disabled (default), AAAA records are intentionally stripped and no IPv6 rules are created.
+
+**Checklist**:
+
+1. **Is IPv6 enabled in config?**
+   Check the Settings page in the web UI, or verify `ipv6: true` in `/opt/etc/netshunt/config.yaml`.
+
+2. **Does the `bypass6` ipset table exist?**
+   ```sh
+   ipset list bypass6
+   ```
+   If missing, trigger a reconcile from the web UI.
+
+3. **Are ip6tables rules present?**
+   ```sh
+   ip6tables -t nat -L NSHUNT6 -n
+   ```
+   If the `NSHUNT6` chain doesn't exist, the `ip6table_nat` kernel module may not be available. Check:
+   ```sh
+   lsmod | grep ip6table_nat
+   ```
+   IPv6 NAT REDIRECT requires kernel support. If unavailable, only IPv4 traffic will be proxied (graceful degradation).
+
+4. **Are AAAA records being resolved?**
+   ```sh
+   netshunt dns test example.com
+   ```
+   Both A and AAAA records should appear. If only A records show, check that your upstream DNS (dnscrypt-proxy) supports AAAA queries.
+
+5. **Is the IPv6 IP in the bypass6 ipset?**
+   ```sh
+   ipset test bypass6 2001:db8::1
+   ```
+   If missing, access the domain first to trigger DNS resolution and ipset population.
+
+6. **Does your proxy support IPv6?**
+   Ensure your transparent proxy handles IPv6 connections. Some proxy configurations only bind to IPv4.
+
 ### UDP not working
 
 **Symptoms**: TCP traffic routes through proxy, but UDP doesn't.

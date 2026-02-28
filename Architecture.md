@@ -38,11 +38,11 @@ graph TD
 ### System Layer
 
 - **DNS** (`internal/dns/`) — built-in DNS forwarder with domain matcher and IP tracker. Intercepts DNS responses, matches domains against shunt rules, and manages ipset entries via the tracker. Also provides a DNS resolver for health checks and dnscrypt-proxy integration.
-  - **Forwarder** (`forwarder.go`) — DNS proxy that listens on UDP and TCP, forwards to dnscrypt-proxy, and processes matched responses (tracking IPs, stripping AAAA records).
+  - **Forwarder** (`forwarder.go`) — DNS proxy that listens on UDP and TCP, forwards to dnscrypt-proxy, and processes matched responses. Tracks A record IPs; when IPv6 is enabled, also tracks AAAA records. When IPv6 is disabled (default), AAAA records are stripped from matched responses.
   - **Matcher** (`matcher.go`) — thread-safe domain matcher supporting 4 rule types: suffix, exact, keyword, and regexp. Updated atomically by the reconciler.
-  - **Tracker** (`tracker.go`) — bidirectional domain-to-IP mapping with reference counting. IPs persist until the domain is removed or the daemon restarts. Manages ipset add/remove lifecycle.
-- **Netfilter** (`internal/netfilter/`) — wraps `ipset` and `iptables` commands. Creates/destroys tables and chains, adds/removes rules.
-- **Routing** (`internal/routing/`) — implements the redirect mode (NAT REDIRECT for TCP, TPROXY for UDP). See [Traffic Flow](Traffic-Flow).
+  - **Tracker** (`tracker.go`) — bidirectional domain-to-IP mapping with reference counting. Routes IPs to the ipset table (IPv6 IPs go to a separate ipset when enabled). IPs persist until the domain is removed or the daemon restarts.
+- **Netfilter** (`internal/netfilter/`) — wraps `ipset`, `iptables`, and `ip6tables` commands. Supports dual-stack ipset tables (hash:net family inet/inet6) when IPv6 is enabled.
+- **Routing** (`internal/routing/`) — implements the redirect mode (NAT REDIRECT for TCP, TPROXY for UDP). IPv6 ip6tables rules are only set up when IPv6 is enabled. See [Traffic Flow](Traffic-Flow).
 - **Service** (`internal/service/`) — manages system services (start/stop/restart dnscrypt-proxy, daemon).
 
 ### Platform Layer
@@ -118,9 +118,9 @@ magefile.go                       Mage build system
 
 ## Key Design Decisions
 
-1. **Built-in forwarder for real-time IP tracking** — instead of relying on an external DNS server, netshunt includes a Go DNS forwarder (using miekg/dns) that intercepts responses at query time. The matcher checks domains against 4 rule types (suffix, exact, keyword, regexp), and the tracker adds resolved IPs to ipset with reference counting. IPs persist until the domain is removed from shunts or the daemon restarts, ensuring long-lived connections are never disrupted mid-session by TTL expiry.
+1. **Built-in forwarder for real-time IP tracking** — instead of relying on an external DNS server, netshunt includes a Go DNS forwarder (using miekg/dns) that intercepts responses at query time. The matcher checks domains against 4 rule types (suffix, exact, keyword, regexp), and the tracker adds resolved IPs to the ipset with reference counting. When IPv6 is enabled, AAAA records are also tracked in a separate ipset; when disabled (default), AAAA records are stripped to prevent bypass. IPs persist until the domain is removed from shunts or the daemon restarts, ensuring long-lived connections are never disrupted mid-session by TTL expiry.
 
-2. **Kernel-level filtering** — ipset and iptables operate at the kernel level, so matching happens before packets reach userspace. This is more efficient than application-layer proxies that inspect every packet.
+2. **Kernel-level filtering** — ipset and iptables operate at the kernel level, so matching happens before packets reach userspace. This is more efficient than application-layer proxies that inspect every packet. When IPv6 is enabled, dual-stack support uses separate ipset tables (`bypass` for IPv4, `bypass6` for IPv6) with mirrored ip6tables rule chains.
 
 3. **Separation of proxy and routing** — netshunt doesn't manage the proxy. It only manages the "routing" part (which traffic goes to the proxy). This keeps the tool focused and compatible with any transparent proxy.
 

@@ -51,7 +51,7 @@ No proxy at all. These tools modify packets at the netfilter level to defeat Dee
 | **NDM hooks** | Idempotent hooks for fs, netfilter, wan, ifstatechanged | Init script | netfilter.d + ifstatechanged.d | Init.d autostart | NDM hooks |
 | **Unit tests** | Yes | No | No | No | No |
 | **Diagnostics** | Built-in healthchecks and domain probing | Debug output | No | Basic connectivity test | No |
-| **IPv6** | Disabled (AAAA filtered) | No | No | Supported | Supported |
+| **IPv6** | Optional (disabled by default) | No | No | Supported | Supported |
 
 ## Detailed Comparisons
 

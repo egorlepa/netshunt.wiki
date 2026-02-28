@@ -28,10 +28,15 @@ daemon:
   web_listen: ":8765"           # Web UI listen address (host:port or :port)
   log_level: info               # Log level: debug, info, warn, error
 
-excluded_networks:              # CIDRs that always bypass the proxy
+excluded_networks:              # CIDRs that always bypass the proxy (IPv4 + IPv6)
   - 10.0.0.0/8
   - 172.16.0.0/12
   - 192.168.0.0/16
+  - fc00::/7
+  - fe80::/10
+  - "::1/128"
+
+ipv6: false                     # Enable IPv6 routing (dual-stack ipset + ip6tables)
 
 setup_finished: true            # Set to true after successful setup
 ```
@@ -45,10 +50,11 @@ setup_finished: true            # Set to true after successful setup
 | `network.entware_interface` | string | `""` | Bridge interface (e.g., `br0`). If empty, iptables rules apply to all interfaces |
 | `dns.listen_addr` | string | `:53` | Built-in DNS forwarder listen address |
 | `dnscrypt.port` | int | `9153` | dnscrypt-proxy listen port |
-| `ipset.table_name` | string | `bypass` | ipset hash:net table name |
+| `ipset.table_name` | string | `bypass` | ipset hash:net table name. When IPv6 is enabled, an IPv6 table is auto-derived by appending `6` (e.g., `bypass` → `bypass6`) |
 | `daemon.web_listen` | string | `:8765` | Web UI listen address |
 | `daemon.log_level` | string | `info` | Daemon log verbosity |
-| `excluded_networks` | []string | private ranges | CIDRs excluded from proxy redirect |
+| `excluded_networks` | []string | private ranges (v4+v6) | CIDRs excluded from proxy redirect. IPv4 ranges apply to iptables, IPv6 ranges apply to ip6tables |
+| `ipv6` | bool | `false` | Enable IPv6 routing. When enabled, creates dual-stack ipset tables and ip6tables rules. When disabled (default), AAAA records are stripped from matched DNS responses to prevent IPv6 bypass |
 | `setup_finished` | bool | `false` | Whether setup has been completed |
 
 ## Shunts File
