@@ -57,6 +57,18 @@ Imported shunts appear on the Shunts page with a yellow **geosite** badge and re
 
 See [Geosite Integration](Geosite) for full details.
 
+## Blocklist Page
+
+Navigate to `/blocklist` to manage DNS-level ad/tracker/malware blocking.
+
+- **Enable DNS blocking** — master switch for the blocklist
+- **Response when blocked** — choose how the forwarder replies to a matched query: `NXDOMAIN` (default), `NODATA`, or `0.0.0.0 / ::`
+- **Source toggles** — enable or disable individual built-in sources (OISD, Hagezi TIF, StevenBlack)
+- **Update** per row — re-fetch a single source
+- **Update Enabled Sources** — re-fetch all enabled sources in parallel and rebuild the matcher
+
+There is no automatic refresh — lists are only fetched when you click. See [Blocklist](Blocklist) for full details and source comparisons.
+
 ## Settings Page
 
 Navigate to `/settings` to configure netshunt.

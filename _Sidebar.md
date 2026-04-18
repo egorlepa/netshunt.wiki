@@ -10,6 +10,7 @@
 - [Web UI](Web-UI)
 - [Managing Shunts](Managing-Shunts)
 - [Geosite Integration](Geosite)
+- [Blocklist](Blocklist)
 - [DNS Configuration](DNS-Configuration)
 - [Proxy Setup](Proxy-Setup)
 

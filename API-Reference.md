@@ -13,6 +13,7 @@ The daemon serves an HTTP API on the configured listen address (default `:8765`)
 | `GET` | `/settings` | Settings page |
 | `GET` | `/diagnostics` | Diagnostics page |
 | `GET` | `/geosite` | Geosite browser page |
+| `GET` | `/blocklist` | Blocklist management page |
 
 ### Shunt Mutations
 
@@ -52,6 +53,16 @@ The daemon serves an HTTP API on the configured listen address (default `:8765`)
 | `POST` | `/geosite/update` | Re-download and refresh the geosite database |
 | `POST` | `/geosite/import/{category}` | Import a geosite category as a shunt |
 | `DELETE` | `/geosite/import/{category}` | Remove a previously imported geosite shunt |
+
+### Blocklist
+
+| Method | Path | Description |
+|---|---|---|
+| `PUT` | `/blocklist/enabled` | Toggle the blocklist master switch (form field: `enabled=on` to enable, omit to disable) |
+| `PUT` | `/blocklist/response` | Set blocked-query reply type (form field: `response` = `nxdomain`, `nodata`, or `zero`) |
+| `PUT` | `/blocklist/sources/{id}/enabled` | Toggle a single source (form field: `enabled=on` to enable) |
+| `POST` | `/blocklist/sources/{id}/update` | Re-fetch a single source and rebuild the matcher |
+| `POST` | `/blocklist/update` | Re-fetch all enabled sources in parallel |
 
 ### Actions
 

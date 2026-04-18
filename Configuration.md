@@ -28,6 +28,10 @@ daemon:
   web_listen: ":8765"           # Web UI listen address (host:port or :port)
   log_level: info               # Log level: debug, info, warn, error
 
+blocklist:
+  enabled: false                # Master switch for DNS blocklist
+  response: nxdomain            # Reply for blocked queries: nxdomain | nodata | zero
+
 excluded_networks:              # CIDRs that always bypass the proxy (IPv4 + IPv6)
   - 10.0.0.0/8
   - 172.16.0.0/12
@@ -53,6 +57,8 @@ setup_finished: true            # Set to true after successful setup
 | `ipset.table_name` | string | `bypass` | ipset hash:net table name. When IPv6 is enabled, an IPv6 table is auto-derived by appending `6` (e.g., `bypass` → `bypass6`) |
 | `daemon.web_listen` | string | `:8765` | Web UI listen address |
 | `daemon.log_level` | string | `info` | Daemon log verbosity |
+| `blocklist.enabled` | bool | `false` | Enable the DNS blocklist. When off, the matcher is cleared and the forwarder skips the check |
+| `blocklist.response` | string | `nxdomain` | Reply sent for blocked queries: `nxdomain` (default), `nodata` (NOERROR + empty answer), or `zero` (`0.0.0.0` / `::`). See [Blocklist](Blocklist) for tradeoffs |
 | `excluded_networks` | []string | private ranges (v4+v6) | CIDRs excluded from proxy redirect. IPv4 ranges apply to iptables, IPv6 ranges apply to ip6tables |
 | `ipv6` | bool | `false` | Enable IPv6 routing. When enabled, creates dual-stack ipset tables and ip6tables rules. When disabled (default), AAAA records are stripped from matched DNS responses to prevent IPv6 bypass |
 | `setup_finished` | bool | `false` | Whether setup has been completed |
@@ -100,6 +106,8 @@ These files are managed by netshunt. Don't edit them manually — they'll be ove
 |---|---|
 | `/opt/etc/init.d/S96netshunt` | Daemon init.d script |
 | `/opt/etc/netshunt/dlc.dat` | v2fly geosite database (downloaded on demand) |
+| `/opt/etc/netshunt/blocklist.yaml` | Blocklist source state (enabled flags, last-fetched, domain counts) |
+| `/opt/etc/netshunt/blocklist-cache/` | Cached raw blocklist files, one per fetched source |
 
 ## Runtime Files
 
