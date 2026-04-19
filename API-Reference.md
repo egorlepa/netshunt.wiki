@@ -62,7 +62,7 @@ The daemon serves an HTTP API on the configured listen address (default `:8765`)
 | `PUT` | `/blocklist/response` | Set blocked-query reply type (form field: `response` = `nxdomain`, `nodata`, or `zero`) |
 | `PUT` | `/blocklist/sources/{id}/enabled` | Toggle a single source (form field: `enabled=on` to enable) |
 | `POST` | `/blocklist/sources/{id}/update` | Re-fetch a single source and rebuild the matcher |
-| `POST` | `/blocklist/update` | Re-fetch all enabled sources in parallel |
+| `POST` | `/blocklist/update` | Re-fetch all enabled sources sequentially |
 
 ### Actions
 

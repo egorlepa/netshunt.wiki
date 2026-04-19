@@ -63,9 +63,9 @@ Navigate to `/blocklist` to manage DNS-level ad/tracker/malware blocking.
 
 - **Enable DNS blocking** — master switch for the blocklist
 - **Response when blocked** — choose how the forwarder replies to a matched query: `NXDOMAIN` (default), `NODATA`, or `0.0.0.0 / ::`
-- **Source toggles** — enable or disable individual built-in sources (OISD, Hagezi TIF, StevenBlack)
+- **Source toggles** — enable or disable individual built-in sources (Hagezi Light, Hagezi Multi PRO)
 - **Update** per row — re-fetch a single source
-- **Update Enabled Sources** — re-fetch all enabled sources in parallel and rebuild the matcher
+- **Update Enabled Sources** — re-fetch all enabled sources sequentially and rebuild the matcher
 
 There is no automatic refresh — lists are only fetched when you click. See [Blocklist](Blocklist) for full details and source comparisons.
 

@@ -4,7 +4,7 @@ This is the same approach used by AdGuard Home, Pi-hole, and similar tools — e
 
 ## How It Works
 
-1. You enable one or more **sources** (curated remote lists like OISD or Hagezi) on the Blocklist page
+1. You enable one or more **sources** (curated remote lists like Hagezi Light or Hagezi Multi PRO) on the Blocklist page
 2. Click **Update** to fetch the lists — they're cached as flat files on disk
 3. The reconciler builds a single deduplicated matcher from all enabled sources
 4. The DNS forwarder checks each incoming query against the matcher *before* forwarding it upstream
@@ -18,7 +18,7 @@ Navigate to `/blocklist` in the web dashboard.
 
 ### First Use
 
-The page lists all built-in source presets. By default, **OISD Big** is enabled but no list has been fetched yet. Click **Update Enabled Sources** to download the lists and build the matcher.
+The page lists all built-in source presets. By default, **Hagezi Light** is enabled but no list has been fetched yet. Click **Update Enabled Sources** to download the lists and build the matcher.
 
 To turn blocking on, tick **Enable DNS blocking**.
 
@@ -29,7 +29,11 @@ Each row has a checkbox — toggle it to enable or disable that source. The matc
 ### Updating Sources
 
 - **Update** button per row — re-fetch a single source
-- **Update Enabled Sources** at the top — re-fetch all enabled sources in parallel and rebuild the matcher
+- **Update Enabled Sources** at the top — re-fetch all enabled sources sequentially and rebuild the matcher
+
+Fetches run one at a time to keep router memory and flash writes predictable — parallel downloads gave no speedup on a single CPU core and risked OOM on bigger lists.
+
+Subsequent fetches are conditional (`If-None-Match` / `If-Modified-Since`); if upstream returns `304 Not Modified`, the cached file and matcher stay untouched and no parse runs.
 
 There is **no automatic update**. Lists are only re-fetched when you click. (This mirrors the geosite "manual download" flow.)
 
@@ -47,9 +51,8 @@ The **Response when blocked** dropdown picks how the forwarder replies to a matc
 
 | ID | Source | Format | Default | Notes |
 |---|---|---|---|---|
-| `oisd-big` | [OISD Big](https://oisd.nl/) | domains | enabled | Aggregated ads/tracking/malware list. Combines ~80 upstream lists with false-positive filtering. **Balanced default.** |
-| `hagezi-tif` | [Hagezi Threat Intelligence](https://github.com/hagezi/dns-blocklists) | domains | disabled | Malware, phishing, scam domains. Pairs well with a general ad list. |
-| `stevenblack` | [StevenBlack Unified Hosts](https://github.com/StevenBlack/hosts) | hosts | disabled | Community-maintained hosts file (ads + malware). |
+| `hagezi-light` | [Hagezi Light](https://github.com/hagezi/dns-blocklists) | domains | enabled | Router-friendly default: ads, tracking, telemetry, phishing. ~130k entries, ~3 MB. Low false-positive rate. |
+| `hagezi-pro` | [Hagezi Multi PRO](https://github.com/hagezi/dns-blocklists) | domains | disabled | Heavier coverage: adds malware, scam, fake, cryptojacking. ~410k entries, ~10 MB. Needs RAM headroom on the router. |
 
 You can stack multiple sources — domains shared between them are deduplicated when the matcher is built, so RAM usage stays proportional to the *unique* domain count, not the sum.
 
@@ -64,7 +67,11 @@ Sources are defined in `internal/blocklist/blocklist.go` as a `Presets` slice. A
 | `/opt/etc/netshunt/blocklist.yaml` | Per-source state: enabled flag, last-fetched timestamp, domain count, last error |
 | `/opt/etc/netshunt/blocklist-cache/<source-id>.txt` | Cached raw list, one per enabled source |
 
-The metadata file is small (a few bytes per source). The cache directory holds one file per fetched source — for a typical setup with OISD Big enabled, this is around 5–10 MB on disk.
+The metadata file is small (a few bytes per source). The cache directory holds one file per fetched source — Hagezi Light alone is ~3 MB, Hagezi Multi PRO is ~10 MB.
+
+### Memory Footprint
+
+Build path streams each cache file line-by-line directly into the matcher's suffix map — no intermediate slice of entries is ever materialised. Steady-state RAM is proportional to the unique domain count of all enabled sources combined. A matcher holding 130k domains costs roughly 10–20 MB; 410k costs roughly 30–50 MB. On a constrained router, prefer `hagezi-light`.
 
 ### Why Flat Files Instead of a Database
 
